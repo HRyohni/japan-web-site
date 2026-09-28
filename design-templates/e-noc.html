@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E · Noć — HJKGD predložak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     SMJER E — "Noć"
+     Tamna podloga, staklaste kartice, blagi sjaj u boji odjela.
+     Djeluje suvremeno i skupo, ali tamne stranice teze se citaju
+     za duge tekstove i arhivu — dobro za naslovnicu, losije za bilten.
+     ============================================================ */
+  :root{
+    --bg:#0a0d0c; --panel:#111614; --ink:#eef2ef; --muted:#93a09a;
+    --line:rgba(255,255,255,.09);
+    --green:#35d17e; --coral:#ff6a45;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:15.5px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 26px}
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+
+  header{position:sticky;top:0;z-index:9;backdrop-filter:blur(14px);background:rgba(10,13,12,.72);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .logo{font-weight:800;letter-spacing:-.02em;font-size:1.1rem}
+  nav{display:flex;gap:6px;font-size:.86rem;font-weight:500}
+  nav a{padding:8px 14px;border-radius:999px;color:var(--muted)}
+  nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+  nav .cta{background:var(--green);color:#06120c;font-weight:700}
+  .dotg,.dotc{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:1px}
+  .dotg{background:var(--green)} .dotc{background:var(--coral)}
+
+  .hero{position:relative;padding:110px 0 90px}
+  .hero .glow.a{width:620px;height:620px;background:rgba(53,209,126,.30);left:-160px;top:-180px}
+  .hero .glow.b{width:520px;height:520px;background:rgba(255,106,69,.22);right:-120px;top:40px}
+  .kick{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:.74rem;letter-spacing:.16em;color:var(--muted)}
+  h1{position:relative;font-size:clamp(2.7rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.04em;line-height:1.02;margin:28px 0 0;max-width:16ch}
+  h1 span{background:linear-gradient(100deg,var(--green),#9fe8c1 45%,var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{position:relative;margin:28px 0 0;max-width:46ch;color:var(--muted);font-size:1.05rem}
+  .btn{position:relative;display:inline-flex;align-items:center;gap:12px;margin-top:34px;background:var(--green);color:#06120c;font-weight:700;padding:14px 26px;border-radius:999px}
+  .btn:hover{filter:brightness(1.08)}
+
+  .cards2{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 0 70px}
+  .pane{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:40px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}
+  .pane .glow{width:320px;height:320px;right:-110px;top:-110px;opacity:.5}
+  .p1 .glow{background:rgba(53,209,126,.55)} .p2 .glow{background:rgba(255,106,69,.5)}
+  .pane h2{position:relative;font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin:14px 0 14px}
+  .pane p{position:relative;color:var(--muted);max-width:38ch;margin:0 0 26px}
+  .lab{position:relative;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
+  .p1 .lab{color:var(--green)} .p2 .lab{color:var(--coral)}
+  .go{position:relative;font-weight:700;font-size:.9rem}
+  .p1 .go{color:var(--green)} .p2 .go{color:var(--coral)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-bottom:70px}
+  .st{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+  .st b{display:block;font-size:2.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;
+    background:linear-gradient(120deg,var(--green),#bff0d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .st span{color:var(--muted);font-size:.84rem}
+
+  .news{padding-bottom:70px}
+  .nh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px}
+  .nh h3{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin:0}
+  .nh a{color:var(--green);font-weight:700;font-size:.9rem}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .n{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .35s,border-color .35s}
+  .n:hover{transform:translateY(-6px);border-color:rgba(53,209,126,.45)}
+  .th{height:160px;background:linear-gradient(140deg,#1b2320,#131a18)}
+  .n .in{padding:22px}
+  .n time{font-size:.76rem;font-weight:700;color:var(--green)}
+  .n .k{font-size:.76rem;color:var(--muted);margin-left:10px}
+  .n h4{margin:10px 0 0;font-size:1.05rem;line-height:1.35;font-weight:700}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 60px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.86rem}
+
+  @media(max-width:900px){
+    nav{display:none}
+    .cards2,.grid3{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#">HJKGD</a>
+    <nav>
+      <a href="#">Naslovnica</a><a href="#">O društvu</a>
+      <a href="#"><i class="dotg"></i>Gospodarstvo</a><a href="#"><i class="dotc"></i>Kultura</a>
+      <a href="#">Vijesti</a><a class="cta" href="#">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="glow a"></div><div class="glow b"></div>
+    <span class="kick">OD 2001. · ZAGREB</span>
+    <h1>Hrvatska i Japan, <span>blizu koliko ih približimo.</span></h1>
+    <p class="lead">Dobrovoljno društvo koje povezuje dvije zemlje — u kulturi i u gospodarstvu, u znanosti i u sportu.</p>
+    <a class="btn" href="#">O društvu <span>→</span></a>
+  </section>
+
+  <section class="cards2">
+    <article class="pane p1">
+      <div class="glow"></div>
+      <div>
+        <p class="lab">Odjel 01</p>
+        <h2>Gospodarstvo</h2>
+        <p>Posredujemo kontakte između hrvatskih i japanskih tvrtki, pratimo ulaganja i otvaramo vrata na drugo tržište.</p>
+      </div>
+      <a class="go" href="#">Otvori odjel →</a>
+    </article>
+    <article class="pane p2">
+      <div class="glow"></div>
+      <div>
+        <p class="lab">Odjel 02</p>
+        <h2>Kultura</h2>
+        <p>Izložbe, radionice origamija, koncerti i predavanja — i tisuću ždralova za Hirošimu, svake godine.</p>
+      </div>
+      <a class="go" href="#">Otvori odjel →</a>
+    </article>
+  </section>
+
+  <section class="stats">
+    <div class="st"><b>2001</b><span>Osnovano u Zagrebu</span></div>
+    <div class="st"><b>6</b><span>Radnih sekcija</span></div>
+    <div class="st"><b>18</b><span>Godišnjih biltena</span></div>
+    <div class="st"><b>1000</b><span>Ždralova godišnje</span></div>
+  </section>
+
+  <section class="news">
+    <div class="nh"><h3>Novosti</h3><a href="#">Sve vijesti →</a></div>
+    <div class="grid3">
+      <a class="n" href="#"><div class="th"></div><div class="in"><time>24. 10. 2024.</time><span class="k">Gospodarstvo</span><h4>Odlazak veleposlanika Nj. E. Iso Masatoa</h4></div></a>
+      <a class="n" href="#"><div class="th"></div><div class="in"><time>11. 10. 2023.</time><span class="k">Kultura</span><h4>Suhi zen vrt u zagrebačkom Botaničkom vrtu</h4></div></a>
+      <a class="n" href="#"><div class="th"></div><div class="in"><time>22. 10. 2021.</time><span class="k">Gospodarstvo</span><h4>30 godina prijateljstva Zagreba i Kyota</h4></div></a>
+    </div>
+  </section>
+
+  <footer><span>© 2026 Hrvatsko-japansko kulturno i gospodarsko društvo</span><span>Veslačka 4, Zagreb</span></footer>
+</div>
+
+</body>
+</html>

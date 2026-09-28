@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>R1 · Hinomaru — HJKGD crveno-bijelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     R1 — "Hinomaru"
+     Bijelo, jedan veliki crveni krug. Najmirnija i najsigurnija
+     varijanta: crvena se koristi stedljivo, pa djeluje skupo.
+     Odjeli se razlikuju punim krugom (kultura) i obrubljenim
+     krugom (gospodarstvo) — ista boja, drukciji tretman.
+     ============================================================ */
+  :root{
+    --white:#fff; --paper:#fbfaf9; --ink:#141111; --muted:#7a7270;
+    --red:#d81e28; --deep:#8d1019; --hair:#ece7e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Zen Kaku Gothic New',system-ui,sans-serif;font-size:15.5px;line-height:1.8;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+  .hair{height:1px;background:var(--hair);border:0;margin:0}
+
+  header{background:var(--white);border-bottom:1px solid var(--hair)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.01em;font-size:1.05rem}
+  .logo i{width:15px;height:15px;border-radius:50%;background:var(--red);display:block}
+  nav{display:flex;gap:28px;font-size:.85rem;font-weight:500;color:var(--muted)}
+  nav a:hover,nav .on{color:var(--ink)}
+  .cta{background:var(--red);color:#fff;padding:9px 20px;border-radius:999px;font-weight:700;font-size:.85rem}
+
+  /* Hero: krug je grafika, ne ukras */
+  .hero{position:relative;padding:120px 0 130px}
+  .disc{position:absolute;right:-60px;top:40px;width:440px;height:440px;border-radius:50%;
+    background:var(--red);opacity:.97}
+  .ring{position:absolute;right:230px;top:300px;width:190px;height:190px;border-radius:50%;
+    border:1px solid var(--red);opacity:.5}
+  .kick{position:relative;font-size:.72rem;letter-spacing:.3em;color:var(--red);font-weight:700;margin:0 0 26px}
+  h1{position:relative;font-weight:900;font-size:clamp(2.6rem,5.8vw,4.6rem);line-height:1.08;letter-spacing:-.035em;margin:0;max-width:15ch}
+  .lead{position:relative;margin:30px 0 0;max-width:40ch;color:var(--muted)}
+  .btn{position:relative;display:inline-flex;align-items:center;gap:12px;margin-top:38px;
+    background:var(--ink);color:#fff;padding:14px 28px;border-radius:999px;font-weight:700;font-size:.88rem}
+  .btn:hover{background:var(--red)}
+
+  /* Odjeli: isti oblik, razlicit tretman */
+  .domains{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--white);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+  .dom{padding:70px 56px;border-right:1px solid var(--hair);display:flex;flex-direction:column;gap:20px}
+  .dom:last-child{border-right:0}
+  .mark{width:64px;height:64px;border-radius:50%}
+  .d1 .mark{border:3px solid var(--deep)}
+  .d2 .mark{background:var(--red)}
+  .dom h2{font-weight:900;font-size:1.75rem;letter-spacing:-.025em;margin:0}
+  .dom p{margin:0;color:var(--muted);max-width:40ch}
+  .go{font-weight:700;font-size:.86rem;margin-top:auto}
+  .d1 .go{color:var(--deep)} .d2 .go{color:var(--red)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);padding:56px 0}
+  .st b{display:block;font-weight:900;font-size:2.5rem;letter-spacing:-.04em;line-height:1;color:var(--red)}
+  .st span{font-size:.84rem;color:var(--muted)}
+
+  .news{padding:10px 0 80px}
+  .nh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px}
+  .nh h3{font-weight:900;font-size:1.7rem;letter-spacing:-.025em;margin:0}
+  .nh a{color:var(--red);font-weight:700;font-size:.86rem}
+  .items{border-top:1px solid var(--hair)}
+  .item{display:grid;grid-template-columns:150px 1fr 130px;gap:26px;padding:24px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+  .item time{font-size:.8rem;color:var(--muted)}
+  .item .t{font-weight:700;font-size:1.05rem}
+  .item .tag{font-size:.76rem;color:var(--muted);text-align:right}
+  .item:hover .t{color:var(--red)}
+
+  footer{background:var(--ink);color:#fff;padding:44px 0}
+  .fin{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.86rem;opacity:.8}
+
+  @media(max-width:900px){
+    nav{display:none}
+    .disc{width:250px;height:250px;right:-70px;top:10px;opacity:.9}
+    .ring{display:none}
+    .hero{padding:70px 0 60px}
+    .domains{grid-template-columns:1fr}
+    .dom{border-right:0;border-bottom:1px solid var(--hair);padding:48px 28px}
+    .stats{grid-template-columns:1fr 1fr;gap:26px}
+    .item{grid-template-columns:1fr;gap:4px}
+    .item .tag{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#"><i></i>HJKGD</a>
+    <nav>
+      <a class="on" href="#">Naslovnica</a><a href="#">O društvu</a><a href="#">Gospodarstvo</a>
+      <a href="#">Kultura</a><a href="#">Vijesti</a>
+    </nav>
+    <a class="cta" href="#">Kontakt</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="disc"></div><div class="ring"></div>
+    <p class="kick">OD 2001. · ZAGREB</p>
+    <h1>Hrvatska i Japan, blizu koliko ih približimo.</h1>
+    <p class="lead">Dobrovoljno društvo koje povezuje dvije zemlje — u kulturi i u gospodarstvu, u znanosti i u sportu.</p>
+    <a class="btn" href="#">O društvu →</a>
+  </section>
+</div>
+
+<section class="domains">
+  <article class="dom d1">
+    <div class="mark"></div>
+    <h2>Gospodarstvo</h2>
+    <p>Posredujemo kontakte između hrvatskih i japanskih tvrtki, pratimo ulaganja i otvaramo vrata na drugo tržište.</p>
+    <a class="go" href="#">Otvori odjel →</a>
+  </article>
+  <article class="dom d2">
+    <div class="mark"></div>
+    <h2>Kultura</h2>
+    <p>Izložbe, radionice origamija, koncerti i predavanja — i tisuću ždralova za Hirošimu, svake godine.</p>
+    <a class="go" href="#">Otvori odjel →</a>
+  </article>
+</section>
+
+<div class="wrap">
+  <section class="stats">
+    <div class="st"><b>2001</b><span>Osnovano u Zagrebu</span></div>
+    <div class="st"><b>6</b><span>Radnih sekcija</span></div>
+    <div class="st"><b>18</b><span>Godišnjih biltena</span></div>
+    <div class="st"><b>1000</b><span>Ždralova godišnje</span></div>
+  </section>
+
+  <section class="news">
+    <div class="nh"><h3>Novosti</h3><a href="#">Sve vijesti →</a></div>
+    <div class="items">
+      <a class="item" href="#"><time>24. listopada 2024.</time><span class="t">Odlazak veleposlanika Nj. E. Iso Masatoa</span><span class="tag">Gospodarstvo</span></a>
+      <a class="item" href="#"><time>11. listopada 2023.</time><span class="t">Suhi zen vrt u zagrebačkom Botaničkom vrtu</span><span class="tag">Kultura</span></a>
+      <a class="item" href="#"><time>22. listopada 2021.</time><span class="t">Trideset godina prijateljstva Zagreba i Kyota</span><span class="tag">Gospodarstvo</span></a>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap fin"><span>© 2026 Hrvatsko-japansko kulturno i gospodarsko društvo</span><span>Veslačka 4, Zagreb</span></div></footer>
+
+</body>
+</html>
