@@ -196,11 +196,11 @@ const setSetting = (key, value) =>
 
 setSetting('contact', {
   name: 'Hrvatsko-japansko kulturno i gospodarsko društvo',
-  address: 'Veslačka 4, 10000 Zagreb, Hrvatska',
-  email: 'info@hjkgd.hr',
+  address: 'Joze Martinovića 11, 10000 Zagreb, Hrvatska',
+  email: 'hjkgd.udruga@gmail.com',
   phone: '',
-  oib: '1579223',
-  iban: '2360000-1101444974 (ZABA, Zagreb)',
+  oib: '42485065883',
+  iban: 'HR9823600001103305706',
 });
 setSetting('society', { founded: '2001' });
 
@@ -1223,12 +1223,14 @@ page(
       tone: 'plain',
     }),
 
+    // Ovdje smiju stajati samo podaci koji doista stoje: radne sekcije jos
+    // nisu ustrojene, a bilteni se dugo nisu pisali.
     block('statBand', {
       items: [
         { value: '2001', label: { hr: 'Osnovano u Zagrebu', en: 'Founded in Zagreb', ja: 'ザグレブにて設立' } },
-        { value: '6', label: { hr: 'Radnih sekcija', en: 'Working sections', ja: '部会' } },
-        { value: '18', label: { hr: 'Godišnjih biltena', en: 'Annual bulletins', ja: '年次会報' } },
+        { value: '30+', label: { hr: 'Godina diplomatskih odnosa', en: 'Years of diplomatic relations', ja: '外交関係樹立からの年数' } },
         { value: '1000', label: { hr: 'Ždralova za Hirošimu, svake godine', en: 'Cranes for Hiroshima, every year', ja: '毎年、広島へ千羽鶴' } },
+        { value: '15', label: { hr: 'Gradova u projektu ždralova', en: 'Towns in the cranes project', ja: '千羽鶴の取り組みに参加した都市' } },
       ],
       tone: 'deep',
     }),
@@ -1313,12 +1315,9 @@ page(
       tone: 'alt',
     }),
 
-    block('sectionList', {
-      eyebrow: { hr: 'SEKCIJE', en: 'SECTIONS', ja: '部会' },
-      heading: { hr: 'Gdje se radi', en: 'Where the work happens', ja: '活動の場' },
-      scope: 'all',
-      tone: 'plain',
-    }),
+    // Blok sa sekcijama namjerno izostavljen: radne sekcije jos nisu
+    // ustrojene, pa bi popis starih voditelja djelovao kao da su aktivni.
+    // Sadrzaj sekcija ostaje u bazi i vraca se dodavanjem bloka u CMS-u.
 
     block('cta', {
       heading: { hr: 'Pridružite nam se', en: 'Join us', ja: 'ご参加ください' },
@@ -1400,12 +1399,6 @@ page(
       ctaHref: '/hr/vijesti/sirenje-japanskog-vrta-toyota-jti-2020',
       imageSide: 'right',
     }),
-    block('sectionList', {
-      eyebrow: { hr: 'SEKCIJE', en: 'SECTIONS', ja: '部会' },
-      heading: { hr: 'Sekcije odjela', en: 'Sections', ja: '部会' },
-      scope: 'division',
-      tone: 'alt',
-    }),
     block('newsList', {
       eyebrow: { hr: 'NOVOSTI', en: 'NEWS', ja: 'ニュース' },
       heading: { hr: 'Iz gospodarstva', en: 'From business', ja: '経済分野より' },
@@ -1458,12 +1451,6 @@ page(
       ctaLabel: { hr: 'O projektu', en: 'About the project', ja: '詳しく見る' },
       ctaHref: '/hr/zdralovi',
       imageSide: 'left',
-    }),
-    block('sectionList', {
-      eyebrow: { hr: 'SEKCIJE', en: 'SECTIONS', ja: '部会' },
-      heading: { hr: 'Sekcije odjela', en: 'Sections', ja: '部会' },
-      scope: 'division',
-      tone: 'alt',
     }),
     block('newsList', {
       eyebrow: { hr: 'DOGAĐANJA', en: 'EVENTS', ja: '催し' },
@@ -1531,25 +1518,17 @@ The society is based in Zagreb, with a branch in Zadar. Most members work volunt
     }),
     block('cardGrid', {
       eyebrow: { hr: 'VODSTVO', en: 'LEADERSHIP', ja: '役員' },
-      heading: { hr: 'Tko vodi Društvo', en: 'Who runs the society', ja: '協会の運営' },
+      heading: { hr: 'Vodstvo društva', en: 'Leadership', ja: '協会の運営' },
       columns: 3,
       items: [
-        { title: { hr: 'Ivan Slade Šilović' }, meta: { hr: 'Predsjednik', en: 'President' } },
+        { title: { hr: 'Martina Rakić' }, meta: { hr: 'Predsjednica', en: 'President' } },
+        { title: { hr: 'Marta Butorac' }, meta: { hr: 'Potpredsjednica', en: 'Vice-president' } },
+        { title: { hr: 'Krešimir Rajki' }, meta: { hr: 'Potpredsjednik', en: 'Vice-president' } },
+        { title: { hr: 'Neno Rakić' }, meta: { hr: 'Tajnik', en: 'Secretary' } },
         {
-          title: { hr: 'Tonči Tadić' },
-          meta: { hr: 'Potpredsjednik', en: 'Vice-president' },
-          text: { hr: 'Znanstveni suradnik Instituta „Ruđer Bošković”.' },
-        },
-        { title: { hr: 'Kristian Ravić' }, meta: { hr: 'Tajnik', en: 'Secretary' } },
-        {
-          title: { hr: 'Nada Caren' },
-          meta: { hr: 'Prva predsjednica', en: 'First president' },
-          text: { hr: 'Utemeljiteljica projekta „Tisuću ždralova iz Hrvatske za Hirošimu”.' },
-        },
-        {
-          title: { hr: 'Počasno predsjedništvo' },
-          meta: { hr: 'Članovi', en: 'Members' },
-          text: { hr: 'Drago Štambuk, Krešimir Bago, msgr. Josip Kuhtić, Ivan Vodopivec.' },
+          title: { hr: 'Počasni članovi', en: 'Honorary members' },
+          meta: { hr: '', en: '' },
+          text: { hr: 'Mayumi Kamei, Filip Blekić, Patrik Ćubela.' },
         },
       ],
       tone: 'alt',
@@ -1566,12 +1545,6 @@ The society is based in Zagreb, with a branch in Zadar. Most members work volunt
         { date: '2023.', title: { hr: 'Suhi zen vrt u Botaničkom vrtu' }, text: { hr: 'Uz 30. obljetnicu diplomatskih odnosa Hrvatske i Japana.' } },
       ],
       tone: 'plain',
-    }),
-    block('sectionList', {
-      eyebrow: { hr: 'SEKCIJE', en: 'SECTIONS', ja: '部会' },
-      heading: { hr: 'Sve sekcije', en: 'All sections', ja: 'すべての部会' },
-      scope: 'all',
-      tone: 'alt',
     }),
   ],
   {},
@@ -1679,9 +1652,9 @@ page(
       eyebrow: { hr: 'KONTAKT', en: 'CONTACT', ja: 'お問い合わせ' },
       heading: { hr: 'Javite nam se', en: 'Get in touch', ja: 'ご連絡ください' },
       lead: {
-        hr: 'Hrvatsko-japansko kulturno i gospodarsko društvo, Veslačka 4, Zagreb.',
-        en: 'Croatian-Japanese Cultural and Economic Society, Veslačka 4, Zagreb.',
-        ja: 'クロアチア日本文化経済協会（ザグレブ市ヴェスラチュカ4）',
+        hr: 'Hrvatsko-japansko kulturno i gospodarsko društvo, Joze Martinovića 11, Zagreb.',
+        en: 'Croatian-Japanese Cultural and Economic Society, Joze Martinovića 11, Zagreb.',
+        ja: 'クロアチア日本文化経済協会（ザグレブ市ヨゼ・マルティノヴィチャ11）',
       },
     }),
     block('contactBlock', {
@@ -1689,8 +1662,8 @@ page(
       items: [
         {
           title: { hr: 'Hrvatsko-japansko kulturno i gospodarsko društvo' },
-          address: 'Veslačka 4, 10000 Zagreb, Hrvatska',
-          email: 'info@hjkgd.hr',
+          address: 'Joze Martinovića 11, 10000 Zagreb, Hrvatska',
+          email: 'hjkgd.udruga@gmail.com',
         },
       ],
       tone: 'plain',
@@ -1730,13 +1703,15 @@ page(
       heading: { hr: 'Podaci Društva', en: 'Society details', ja: '協会情報' },
       body: {
         hr: `- **Osnovano:** lipanj 2001., Zagreb
-- **Matični broj:** 1579223
-- **Adresa:** Veslačka 4, 10000 Zagreb
-- **Žiro račun:** 2360000-1101444974 (Zagrebačka banka, Zagreb)`,
+- **OIB:** 42485065883
+- **Adresa:** Joze Martinovića 11, 10000 Zagreb
+- **E-mail:** hjkgd.udruga@gmail.com
+- **IBAN:** HR9823600001103305706 — za uplatu članarine`,
         en: `- **Founded:** June 2001, Zagreb
-- **Registration number:** 1579223
-- **Address:** Veslačka 4, 10000 Zagreb
-- **Bank account:** 2360000-1101444974 (Zagrebačka banka, Zagreb)`,
+- **Registration number:** 42485065883
+- **Address:** Joze Martinovića 11, 10000 Zagreb
+- **E-mail:** hjkgd.udruga@gmail.com
+- **IBAN:** HR9823600001103305706 — for membership fees`,
       },
       width: 'prose',
       tone: 'plain',
