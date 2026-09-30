@@ -11,6 +11,56 @@
 export type MotifKind = 'disc' | 'ring';
 
 /**
+ * Mali crveno-bijeli modul: dva puna i dva prazna polja, isti odnos kao
+ * kvadranti u znaku drustva. Krug u pozadini stoji za Japan, ovaj kvadrat
+ * za Hrvatsku — namjerno apstraktan i sitan, kao nagovjestaj, ne kao grb.
+ */
+function CheckerBlock({
+  x,
+  y,
+  cell = 30,
+  rotate = 0,
+  opacity = 1,
+}: {
+  x: number;
+  y: number;
+  cell?: number;
+  rotate?: number;
+  opacity?: number;
+}) {
+  const r = Math.max(2, cell * 0.12);
+  return (
+    <g
+      transform={`translate(${x} ${y}) rotate(${rotate} ${cell} ${cell})`}
+      opacity={opacity}
+    >
+      <rect x={0} y={0} width={cell} height={cell} rx={r} fill="var(--accent)" />
+      <rect
+        x={cell}
+        y={0}
+        width={cell}
+        height={cell}
+        rx={r}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth={1.5}
+      />
+      <rect
+        x={0}
+        y={cell}
+        width={cell}
+        height={cell}
+        rx={r}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth={1.5}
+      />
+      <rect x={cell} y={cell} width={cell} height={cell} rx={r} fill="var(--accent)" />
+    </g>
+  );
+}
+
+/**
  * Hero backdrop: one large circle bleeding off the right edge, with a thin
  * companion overlapping it. Flat colour, no gradients - the restraint is what
  * makes the red read as expensive rather than loud.
@@ -56,6 +106,10 @@ export function Motif({
           <circle cx="965" cy="452" r="86" fill="var(--accent)" opacity="0.9" />
         </>
       )}
+
+      {/* Hrvatski protuteg japanskom krugu. Stoji u praznini lijevo od kruga,
+          dovoljno daleko da se s njim ne dodiruje. */}
+      <CheckerBlock x={762} y={118} cell={30} rotate={8} opacity={0.85} />
     </svg>
   );
 }
