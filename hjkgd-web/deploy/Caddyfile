@@ -1,0 +1,38 @@
+# /etc/caddy/Caddyfile
+#
+# Produkcija: hjkgd.com
+# Caddy sam izdaje i obnavlja Let's Encrypt certifikat — nista se rucno
+# ne postavlja ni ne obnavlja. Za to mora biti otvoren port 80 (izazov)
+# i 443, i domena mora pokazivati na ovaj server.
+
+hjkgd.com, www.hjkgd.com {
+	encode zstd gzip
+
+	# Uploadane datoteke imaju nasumicni sufiks u imenu i nikad se ne
+	# mijenjaju na istoj adresi, pa ih preglednik smije drzati zauvijek.
+	@media path /api/media/*
+	header @media Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:3000
+
+	log {
+		output file /var/log/caddy/hjkgd.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
+
+# Pristup preko gole IP adrese, za slucaj da DNS zakaze pa treba provjeriti
+# radi li aplikacija. Bez HTTPS-a — certifikat se za IP ne moze izdati.
+http://165.245.216.17 {
+	reverse_proxy 127.0.0.1:3000
+}

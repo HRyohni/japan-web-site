@@ -1,0 +1,34 @@
+[Unit]
+Description=HJKGD — stranica i CMS
+Documentation=file:/srv/hjkgd/deploy/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hjkgd
+Group=hjkgd
+WorkingDirectory=/srv/hjkgd
+EnvironmentFile=/etc/hjkgd.env
+ExecStart=/usr/bin/npx next start -p 3000
+Restart=always
+RestartSec=5
+
+# Aplikacija pise samo u /var/lib/hjkgd (baza i uploadi); sve ostalo
+# neka joj bude nedostupno za pisanje.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/hjkgd /srv/hjkgd/.next
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hjkgd
+
+[Install]
+WantedBy=multi-user.target

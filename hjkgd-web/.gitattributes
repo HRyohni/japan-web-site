@@ -1,0 +1,21 @@
+# Shell skripte i konfiguracija za server MORAJU ostati s LF zavrsecima.
+# Git na Windowsu inace pretvori redove u CRLF, a bash na Linuxu tada javi
+# "bad interpreter: No such file or directory" i deploy stane.
+*.sh            text eol=lf
+Caddyfile       text eol=lf
+*.service       text eol=lf
+deploy/**       text eol=lf
+
+# Ostalo neka git normalizira kako mu odgovara.
+*.ts            text
+*.tsx           text
+*.css           text
+*.json          text
+*.md            text
+*.mjs           text
+
+# Binarno — ne dirati.
+*.png           binary
+*.jpg           binary
+*.pdf           binary
+*.db            binary

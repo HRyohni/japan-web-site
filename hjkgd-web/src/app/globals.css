@@ -1,0 +1,335 @@
+@import 'tailwindcss';
+
+/*
+  One design system for the whole site.
+
+  Ground, type and spacing never change. A domain (culture / business) only
+  overrides --accent, --deep and --wash on the region it owns, so the two read
+  as clearly separated parts of one identity rather than two skins.
+*/
+
+@theme {
+  --font-display: Manrope, 'Noto Sans JP', 'Segoe UI', system-ui, sans-serif;
+  --font-body: Manrope, 'Noto Sans JP', 'Segoe UI', system-ui, sans-serif;
+}
+
+:root {
+  --bg: #fbfaf9;
+  --bg-alt: #ffffff;
+  --ink: #141111;
+  --ink-muted: #7a7270;
+  --line: #ece7e5;
+  --accent: #da251c;
+  --accent-alt: #e8493f;
+  --deep: #141111;
+  --deep-alt: #2a2120;
+  --on-deep: #fbfaf9;
+  --wash: #fdf3f3;
+  --radius: 999px;
+  --eyebrow-tracking: 0.3em;
+  color-scheme: light;
+}
+
+/*
+  These MUST sit in @layer base. Unlayered CSS beats every layered rule
+  regardless of specificity, so an unlayered `a { color: inherit }` silently
+  overrides Tailwind's text-colour utilities on every link.
+*/
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+}
+
+/* ---------- typography ------------------------------------------------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+/* Red, letter-spaced, and nothing else — the restraint is the point. */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ---------- prose ------------------------------------------------------ */
+
+.prose-hjkgd {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: var(--ink);
+}
+.prose-hjkgd > * + * {
+  margin-top: 1.15em;
+}
+.prose-hjkgd h2,
+.prose-hjkgd h3,
+.prose-hjkgd h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+}
+.prose-hjkgd h2 {
+  font-size: 1.6rem;
+}
+.prose-hjkgd h3 {
+  font-size: 1.25rem;
+}
+.prose-hjkgd h4 {
+  font-size: 1.05rem;
+}
+.prose-hjkgd a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.prose-hjkgd a:hover {
+  color: var(--deep);
+}
+.prose-hjkgd ul,
+.prose-hjkgd ol {
+  padding-left: 1.3em;
+}
+.prose-hjkgd li + li {
+  margin-top: 0.4em;
+}
+.prose-hjkgd ul {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-hjkgd ul > li {
+  position: relative;
+  padding-left: 1.4em;
+}
+.prose-hjkgd ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.72em;
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.prose-hjkgd blockquote {
+  margin: 1.8em 0;
+  padding: 0.2em 0 0.2em 1.4em;
+  border-left: 3px solid var(--accent);
+  color: var(--ink-muted);
+}
+.prose-hjkgd img {
+  border-radius: 10px;
+  margin: 1.8em 0;
+}
+.prose-hjkgd hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5em 0;
+}
+.prose-hjkgd code {
+  background: var(--bg-alt);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.on-deep,
+.on-deep .prose-hjkgd {
+  color: var(--on-deep);
+}
+.on-deep .prose-hjkgd a,
+.on-deep .eyebrow {
+  color: var(--accent-alt);
+}
+.on-deep .prose-hjkgd blockquote {
+  color: color-mix(in srgb, var(--on-deep) 75%, transparent);
+}
+
+/* ---------- scroll reveal ---------------------------------------------- */
+
+/*
+  Elements start shifted and transparent, and the Reveal client component adds
+  [data-shown] once they enter the viewport. Staggering is done with an inline
+  --delay. If JS never runs, the `no-js` fallback below keeps content visible.
+*/
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 0.68, 0.24, 1),
+    transform 0.75s cubic-bezier(0.22, 0.68, 0.24, 1);
+  transition-delay: var(--delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal='left'] {
+  transform: translate3d(-32px, 0, 0);
+}
+[data-reveal='right'] {
+  transform: translate3d(32px, 0, 0);
+}
+[data-reveal='scale'] {
+  transform: scale(0.94);
+}
+[data-reveal][data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- motion ----------------------------------------------------- */
+
+@keyframes hjkgd-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(0.8deg);
+  }
+}
+
+.drift {
+  animation: hjkgd-drift 14s ease-in-out infinite;
+}
+
+@keyframes hjkgd-scroll {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1) translateY(46px);
+    opacity: 0;
+  }
+}
+
+.scroll-cue span {
+  display: block;
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  transform-origin: top;
+  animation: hjkgd-scroll 2.2s ease-in-out infinite;
+}
+
+/* Underline that grows from the left on hover. */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1.5px;
+  transition: background-size 0.35s cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+.link-underline:hover {
+  background-size: 100% 1.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .drift,
+  .scroll-cue span {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- admin ------------------------------------------------------ */
+
+/* The admin borrows the site's red so the two do not feel like two products. */
+.admin-shell {
+  --bg: #f7f6f5;
+  --bg-alt: #eeebea;
+  --deep: #141111;
+  --deep-alt: #2a2120;
+  --accent: #da251c;
+  --accent-alt: #b31d16;
+  --ink: #171314;
+  --ink-muted: #6e6664;
+  --line: #e3dedc;
+  --on-deep: #faf7f6;
+  --radius: 10px;
+  font-family: var(--font-body);
+}
+
+.admin-shell .eyebrow::before {
+  content: none;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  background: #fff;
+  color: var(--ink);
+}
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+textarea.input {
+  line-height: 1.6;
+  resize: vertical;
+}

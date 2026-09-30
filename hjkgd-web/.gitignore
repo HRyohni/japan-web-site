@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Runtime data: SQLite database and uploaded media
+data/hjkgd.db
+data/hjkgd.db-journal
+data/hjkgd.db-wal
+data/hjkgd.db-shm
+data/uploads/*
+!data/uploads/.gitkeep
+
+.env
+.env.local
