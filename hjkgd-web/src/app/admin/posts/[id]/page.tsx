@@ -6,6 +6,7 @@ import { PostForm, DeletePostForm } from '@/components/admin/PostForm';
 import { mediaOptions, divisionOptions, toDateInput } from '@/lib/adminHelpers';
 import { getPost } from '@/lib/repo';
 import { pick } from '@/lib/i18n';
+import { postUrl } from '@/lib/urls';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
         </h1>
         {post.status === 'published' ? (
           <Link
-            href={`/hr/${post.division === 'both' ? 'kulturno' : post.division}/vijesti/${post.slug}`}
+            href={postUrl(post.slug)}
             target="_blank"
             className="text-xs font-bold text-[var(--accent)]"
           >

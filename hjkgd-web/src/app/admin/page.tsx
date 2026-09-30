@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { DIVISIONS, DIVISION_SLUGS } from '@/config/divisions';
 import { pick } from '@/lib/i18n';
+import { divisionUrl } from '@/lib/urls';
 import { listPosts, listPages, listMedia, listSections, countPosts } from '@/lib/repo';
 
 export const dynamic = 'force-dynamic';
@@ -64,7 +65,7 @@ export default async function Dashboard() {
                 <Link href={`/admin/posts/new?division=${slug}`} className="text-[var(--accent)]">
                   + Nova objava
                 </Link>
-                <Link href={`/hr/${slug}`} target="_blank" className="text-[var(--ink-muted)]">
+                <Link href={divisionUrl(slug)} target="_blank" className="text-[var(--ink-muted)]">
                   ↗ Pogledaj
                 </Link>
               </div>

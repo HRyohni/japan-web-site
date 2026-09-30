@@ -6,6 +6,7 @@ import { PageForm } from '@/components/admin/PageForm';
 import { mediaOptions, divisionOptions } from '@/lib/adminHelpers';
 import { getPageById } from '@/lib/repo';
 import { pick } from '@/lib/i18n';
+import { pageUrl } from '@/lib/urls';
 import { deletePageAction } from '../../actions';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
   const page = getPageById(Number(id));
   if (!page) notFound();
 
-  const href = `/hr/${page.division}${page.slug === 'index' ? '' : `/${page.slug}`}`;
+  const href = pageUrl(page.division, page.slug);
 
   return (
     <div>
