@@ -43,7 +43,9 @@ export function Footer({ locale }: { locale: Locale }) {
             </address>
             {contact.oib || contact.iban ? (
               <p className="mt-4 text-xs opacity-50">
-                {contact.oib ? <>MB: {contact.oib}</> : null}
+                {/* The setting has always been called oib and has always held one; the
+                    label said MB, which is a different number entirely. */}
+                {contact.oib ? <>OIB: {contact.oib}</> : null}
                 {contact.oib && contact.iban ? ' · ' : null}
                 {contact.iban ? <>IBAN: {contact.iban}</> : null}
               </p>

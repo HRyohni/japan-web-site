@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Band, Container, Eyebrow } from '@/components/ui/primitives';
 import { Reveal } from '@/components/site/motion';
 import { AccentRegion } from '@/components/site/DivisionTheme';
+import { CardPattern } from '@/components/site/CardPattern';
 import { DIVISIONS, DIVISION_SLUGS, getDivision } from '@/config/divisions';
 import { isLocale, pick, t, formatDate, type Locale } from '@/lib/i18n';
 import { listPosts } from '@/lib/repo';
@@ -111,7 +112,10 @@ export default async function NewsIndex({
                             className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                           />
                         ) : (
-                          <div className="aspect-[16/10] w-full bg-[var(--wash)]" />
+                          <CardPattern
+                            seed={p.slug}
+                            className="aspect-[16/10] w-full transition-transform duration-700 group-hover:scale-[1.06]"
+                          />
                         )}
                       </div>
                       <div className="flex flex-1 flex-col p-7">

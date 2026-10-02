@@ -174,12 +174,47 @@ importMedia();
 const mediaUrl = (name) => mediaByName.get(name.toLowerCase())?.url ?? '';
 const mediaId = (name) => mediaByName.get(name.toLowerCase())?.id ?? null;
 
-/** First image whose filename contains any of the given fragments. */
+/**
+ * One specific file, by name — imageNamed('nadajapan_04.jpg').
+ *
+ * Falls back to the media table when the scrape map is empty, because importMedia()
+ * returns early on a machine without hjkgd_scrape/. Media rows are upserted and never
+ * dropped, so a picture imported by an earlier run still resolves there; the scrape is
+ * only how it first got in.
+ */
+function imageNamed(filename) {
+  const name = filename.toLowerCase();
+  const fromScrape = mediaByName.get(name)?.id;
+  if (fromScrape) return fromScrape;
+  return db.prepare('SELECT id FROM media WHERE filename = ?').get(name)?.id ?? null;
+}
+
+/**
+ * First image whose filename contains any of the given fragments.
+ *
+ * Falls back to the media table for the same reason imageNamed() does, and it matters
+ * more here: the server carries no hjkgd_scrape/, so mediaByName is empty there and
+ * every keyword-chosen picture used to resolve to null — the pictures would quietly
+ * drop off the pages they illustrate on the first re-seed after a deploy.
+ *
+ * ORDER BY id reproduces the map's own order, since ids are handed out in the order
+ * importMedia() walked the scrape.
+ */
 function findImage(...fragments) {
   for (const frag of fragments) {
     for (const [name, m] of mediaByName) {
       if (name.includes(frag.toLowerCase()) && !name.endsWith('.pdf')) return m.id;
     }
+  }
+  for (const frag of fragments) {
+    const row = db
+      .prepare(
+        `SELECT id FROM media
+          WHERE filename LIKE ? AND filename NOT LIKE '%.pdf'
+          ORDER BY id LIMIT 1`,
+      )
+      .get(`%${frag.toLowerCase()}%`);
+    if (row) return row.id;
   }
   return null;
 }
@@ -1184,7 +1219,12 @@ db.prepare('DELETE FROM pages').run();
 
 const imgGospodarstvo = findImage('bundek', 'vrt', 'tresnja', 'veleposlanik');
 const imgKultura = findImage('zdral', 'origami', 'misa', 'izlozba');
-const imgHero = findImage('tresnja', 'bundek', 'zbor', 'vrt') ?? imgGospodarstvo;
+// Chosen by hand, not by keyword: these are the pictures a visitor meets first, and
+// findImage() would quietly hand them to whatever file happened to sort first.
+// The fragment search stays as the fallback so a database without them still renders.
+const imgHero = imageNamed('nadajapan_08.jpg') ?? findImage('tresnja', 'bundek', 'zbor', 'vrt') ?? imgGospodarstvo;
+const imgKulturaHome = imageNamed('cvjetni8.gif') ?? imgKultura;
+const imgZdralovi = imageNamed('nadajapan_04.jpg') ?? imgKultura;
 
 /* --- the one home page ------------------------------------------------- */
 
@@ -1196,9 +1236,9 @@ page(
     block('hero', {
       eyebrow: { hr: 'OD 2001.', en: 'SINCE 2001', ja: '2001年より' },
       heading: {
-        hr: 'Hrvatska i Japan,\nblizu koliko\nih približimo.',
-        en: 'Croatia and Japan,\nas close as\nwe bring them.',
-        ja: 'クロアチアと日本を、\n近づけるほどに近く。',
+        hr: 'Hrvatska i Japan,\ndesetljeća prijateljstva',
+        en: 'Croatia and Japan,\ndecades of friendship',
+        ja: 'クロアチアと日本、\n数十年にわたる友情',
       },
       lead: {
         hr: 'Dobrovoljno društvo koje od 2001. povezuje dvije zemlje — u kulturi i u gospodarstvu, u znanosti i u sportu.',
@@ -1283,7 +1323,7 @@ page(
         en: 'Over twenty years of exhibitions, origami workshops, concerts and lectures — and a project connecting Croatian schoolchildren with the Peace Park in Hiroshima each year.',
         ja: '二十年以上の展覧会、折り紙教室、演奏会、講演会。そして毎年、子どもたちと広島平和記念公園をつなぐ取り組み。',
       },
-      image: imgKultura,
+      image: imgKulturaHome,
       items: [
         {
           title: { hr: 'Tisuću ždralova za Hirošimu', en: 'A thousand cranes for Hiroshima' },
@@ -1292,7 +1332,7 @@ page(
         },
         {
           title: { hr: 'Origami', en: 'Origami' },
-          text: { hr: 'Tjedne radionice i tečajevi u školama.' },
+          text: { hr: 'Radionice i tečajevi u školama.' },
           href: '/hr/sekcije/origami',
         },
         {
@@ -1447,7 +1487,7 @@ page(
         hr: 'Sve je počelo od djevojčice Sadako. Po japanskoj legendi, tko napravi tisuću papirnatih ždralova ostvari svoju želju. Od 2005. djeca iz hrvatskih škola svake godine izrađuju ždralove koji se polažu ispod spomenika Sadako Sasaki u Parku mira u Hirošimi.',
         en: 'It began with a girl named Sadako. Since 2005, children from Croatian schools have folded cranes each year, laid beneath the Sadako Sasaki monument in the Hiroshima Peace Park.',
       },
-      image: imgKultura,
+      image: imgZdralovi,
       ctaLabel: { hr: 'O projektu', en: 'About the project', ja: '詳しく見る' },
       ctaHref: '/hr/zdralovi',
       imageSide: 'left',
@@ -1460,18 +1500,6 @@ page(
       layout: 'cards',
       showAllLink: true,
       tone: 'plain',
-    }),
-    block('quote', {
-      quote: {
-        hr: 'Neka Bog čuva čovjeka od čovjeka.',
-        en: 'May God protect man from man.',
-        ja: '人が人から守られますように。',
-      },
-      attribution: {
-        hr: 'iz propovijedi na misi za mir, Zagrebačka katedrala, 2010.',
-        en: 'from the sermon at the mass for peace, Zagreb Cathedral, 2010',
-      },
-      tone: 'deep',
     }),
   ],
   { hr: 'Kulturni dio rada Hrvatsko-japanskog kulturnog i gospodarskog društva.' },
@@ -1528,7 +1556,9 @@ The society is based in Zagreb, with a branch in Zadar. Most members work volunt
         {
           title: { hr: 'Počasni članovi', en: 'Honorary members' },
           meta: { hr: '', en: '' },
-          text: { hr: 'Mayumi Kamei, Filip Blekić, Patrik Ćubela.' },
+          text: {
+            hr: 'Mayumi Kamei, Filip Blekić, Patrik Ćubela, Tomislav Gajčević, Dragica Jedvaj, Anica Vlašić Anić.',
+          },
         },
       ],
       tone: 'alt',
@@ -1648,24 +1678,36 @@ page(
   'kontakt',
   { hr: 'Kontakt', en: 'Contact', ja: 'お問い合わせ' },
   [
+    // The page used to print the address three times before a visitor had scrolled
+    // once — in this lead, in the card below it, and again in "Podaci Društva". The
+    // lead is now an invitation, which is what a contact page opens with; the address
+    // survives exactly once, in the details list.
     block('pageHeader', {
       eyebrow: { hr: 'KONTAKT', en: 'CONTACT', ja: 'お問い合わせ' },
       heading: { hr: 'Javite nam se', en: 'Get in touch', ja: 'ご連絡ください' },
       lead: {
-        hr: 'Hrvatsko-japansko kulturno i gospodarsko društvo, Joze Martinovića 11, Zagreb.',
-        en: 'Croatian-Japanese Cultural and Economic Society, Joze Martinovića 11, Zagreb.',
-        ja: 'クロアチア日本文化経済協会（ザグレブ市ヨゼ・マルティノヴィチャ11）',
+        hr: 'Pišite nam s prijedlogom, upitom ili željom da se pridružite — rado ćemo odgovoriti.',
+        en: 'Write to us with a proposal, a question, or to join — we will gladly reply.',
+        ja: 'ご提案・ご質問・入会のご希望など、お気軽にご連絡ください。',
       },
     }),
-    block('contactBlock', {
-      heading: { hr: 'Društvo', en: 'The society', ja: '協会' },
-      items: [
-        {
-          title: { hr: 'Hrvatsko-japansko kulturno i gospodarsko društvo' },
-          address: 'Joze Martinovića 11, 10000 Zagreb, Hrvatska',
-          email: 'hjkgd.udruga@gmail.com',
-        },
-      ],
+    // Society details first, embassies after: a visitor who opens "Kontakt" is almost
+    // always looking for us, not for somebody else's switchboard.
+    block('richText', {
+      heading: { hr: 'Podaci Društva', en: 'Society details', ja: '協会情報' },
+      body: {
+        hr: `- **Osnovano:** lipanj 2001., Zagreb
+- **Adresa:** Joze Martinovića 11, 10000 Zagreb
+- **E-mail:** hjkgd.udruga@gmail.com
+- **OIB:** 42485065883
+- **IBAN:** HR9823600001103305706 — za uplatu članarine`,
+        en: `- **Founded:** June 2001, Zagreb
+- **Address:** Joze Martinovića 11, 10000 Zagreb
+- **E-mail:** hjkgd.udruga@gmail.com
+- **OIB (tax identification number):** 42485065883
+- **IBAN:** HR9823600001103305706 — for membership fees`,
+      },
+      width: 'prose',
       tone: 'plain',
     }),
     block('contactBlock', {
@@ -1698,23 +1740,6 @@ page(
         },
       ],
       tone: 'alt',
-    }),
-    block('richText', {
-      heading: { hr: 'Podaci Društva', en: 'Society details', ja: '協会情報' },
-      body: {
-        hr: `- **Osnovano:** lipanj 2001., Zagreb
-- **OIB:** 42485065883
-- **Adresa:** Joze Martinovića 11, 10000 Zagreb
-- **E-mail:** hjkgd.udruga@gmail.com
-- **IBAN:** HR9823600001103305706 — za uplatu članarine`,
-        en: `- **Founded:** June 2001, Zagreb
-- **Registration number:** 42485065883
-- **Address:** Joze Martinovića 11, 10000 Zagreb
-- **E-mail:** hjkgd.udruga@gmail.com
-- **IBAN:** HR9823600001103305706 — for membership fees`,
-      },
-      width: 'prose',
-      tone: 'plain',
     }),
   ],
   {},

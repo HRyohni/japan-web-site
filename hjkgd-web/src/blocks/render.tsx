@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/primitives';
 import { Motif, DomainMark } from '@/components/site/Motifs';
 import { BeforeAfter } from '@/components/site/BeforeAfter';
+import { CardPattern } from '@/components/site/CardPattern';
 import { Reveal, CountUp, Parallax, RevealWords } from '@/components/site/motion';
 import { AccentRegion } from '@/components/site/DivisionTheme';
 import { getDivision, DIVISIONS } from '@/config/divisions';
@@ -253,6 +254,15 @@ function CardGrid({ data, ctx }: { data: Record<string, unknown>; ctx: BlockCont
   const items = rows(data);
   if (!items.length) return null;
   const cols = num(data, 'columns', 3);
+  /**
+   * Whether this grid is a picture grid at all.
+   *
+   * A card block where nobody attached a picture is a text block by design, and giving
+   * every item a 16:10 ornament would rewrite the layout of pages that never asked for
+   * one. But a block where SOME items have a picture and some do not comes out ragged —
+   * those are the cards that get the ornament, so the row keeps one height.
+   */
+  const anyImage = items.some((item) => imageUrl(item, 'image'));
   const gridCls =
     cols === 2
       ? 'sm:grid-cols-2'
@@ -283,6 +293,13 @@ function CardGrid({ data, ctx }: { data: Record<string, unknown>; ctx: BlockCont
                       src={img}
                       alt={imageAlt(item, 'image', ctx.locale)}
                       className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+                    />
+                  </div>
+                ) : anyImage ? (
+                  <div className="overflow-hidden">
+                    <CardPattern
+                      seed={text(item, 'title', ctx.locale) || `${ctx.divisionSlug}-${i}`}
+                      className="aspect-[16/10] w-full transition-transform duration-700 group-hover:scale-[1.06]"
                     />
                   </div>
                 ) : null}
@@ -888,7 +905,10 @@ function NewsList({ data, ctx }: { data: Record<string, unknown>; ctx: BlockCont
                           className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                         />
                       ) : (
-                        <div className="aspect-[16/10] w-full bg-[var(--wash)]" />
+                        <CardPattern
+                          seed={p.slug}
+                          className="aspect-[16/10] w-full transition-transform duration-700 group-hover:scale-[1.06]"
+                        />
                       )}
                     </div>
                     <div className="flex flex-1 flex-col p-7">

@@ -73,10 +73,15 @@ export function Header({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  // Solid while the drawer is open as well as while scrolled: an open menu over a
+  // transparent bar let the page show through behind the logo and the close button.
+  const solid = scrolled || open;
+
   return (
+    <>
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
+        solid
           ? 'bg-[var(--bg)]/92 shadow-[0_1px_0_var(--line)] backdrop-blur-md'
           : 'bg-transparent'
       }`}
@@ -162,7 +167,15 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile drawer */}
+      </header>
+
+      {/* Mobile drawer.
+          A SIBLING of <header>, not a child, and that is the whole fix. Scrolled past
+          20 px the header gains backdrop-blur, and a backdrop-filter other than `none`
+          makes an element the containing block for its position:fixed descendants. The
+          drawer then resolved `top:64px; bottom:0` against the 64 px header box instead
+          of the viewport, collapsed to no height, and the menu button looked dead —
+          but only once you had scrolled, which is exactly what was reported. */}
       {open ? (
         <div className="fixed inset-x-0 bottom-0 top-[64px] z-40 overflow-y-auto bg-[var(--bg)] lg:hidden">
           <nav className="flex flex-col px-6 py-4">
@@ -210,6 +223,6 @@ export function Header({
           `}</style>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }
