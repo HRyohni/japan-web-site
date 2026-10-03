@@ -14,7 +14,7 @@ const NAV = [
   { href: '/admin', label: 'Pregled', exact: true },
   { href: '/admin/posts', label: 'Vijesti i objave' },
   { href: '/admin/pages', label: 'Stranice' },
-  { href: '/admin/sekcije', label: 'Sekcije' },
+  { href: '/admin/odjeli', label: 'Odjeli' },
   { href: '/admin/publikacije', label: 'Bilteni' },
   { href: '/admin/media', label: 'Medijateka' },
   { href: '/admin/linkovi', label: 'Linkovi' },

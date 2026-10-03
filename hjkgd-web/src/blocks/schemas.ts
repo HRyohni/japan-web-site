@@ -32,7 +32,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
   {
     type: 'hero',
     label: 'Hero',
-    description: 'Veliki naslov s motivom odjela. Obično prvi blok na naslovnici.',
+    description: 'Veliki naslov s motivom društva. Obično prvi blok na naslovnici.',
     group: 'Naslov',
     fields: [
       { kind: 'i18nText', name: 'eyebrow', label: 'Nadnaslov (mala slova)' },
@@ -220,15 +220,15 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
   },
   {
     type: 'domainBand',
-    label: 'Pojas odjela',
+    label: 'Pojas društva',
     description:
-      'Veliki, jasno označen dio naslovnice za jedan odjel (kultura ili gospodarstvo), u njegovoj boji.',
+      'Veliki, jasno označen dio naslovnice za jedno društvo (kultura ili gospodarstvo), u njegovoj boji.',
     group: 'Mreže',
     fields: [
       {
         kind: 'select',
         name: 'division',
-        label: 'Koji odjel',
+        label: 'Koje društvo',
         options: [
           { value: 'gospodarsko', label: 'Gospodarstvo' },
           { value: 'kulturno', label: 'Kultura' },
@@ -418,10 +418,10 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       {
         kind: 'select',
         name: 'scope',
-        label: 'Iz kojeg odjela',
+        label: 'Iz kojeg društva',
         options: [
-          { value: 'division', label: 'Samo ovaj odjel' },
-          { value: 'all', label: 'Svi odjeli' },
+          { value: 'division', label: 'Samo ovo društvo' },
+          { value: 'all', label: 'Oba društva' },
         ],
       },
       {
@@ -446,8 +446,8 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
   },
   {
     type: 'sectionList',
-    label: 'Sekcije (automatski)',
-    description: 'Dovlači sekcije odjela (Origami, Znanstvena, ...).',
+    label: 'Odjeli (automatski)',
+    description: 'Dovlači odjele društva (Origami, Znanstvena, ...).',
     group: 'Dinamično',
     dynamic: true,
     fields: [
@@ -456,10 +456,10 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       {
         kind: 'select',
         name: 'scope',
-        label: 'Iz kojeg odjela',
+        label: 'Iz kojeg društva',
         options: [
-          { value: 'division', label: 'Samo ovaj odjel' },
-          { value: 'all', label: 'Sve sekcije' },
+          { value: 'division', label: 'Samo ovo društvo' },
+          { value: 'all', label: 'Svi odjeli' },
         ],
       },
       toneField,

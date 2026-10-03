@@ -36,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <h1 className="display text-3xl">Hrvatsko-japansko kulturno i gospodarsko društvo</h1>
         <p className="mt-4 text-[var(--ink-muted)]">
           Naslovnica još nije objavljena. Otvorite <code>/admin</code> i objavite stranicu
-          &quot;index&quot; u odjelu &quot;Cijela stranica&quot;.
+          &quot;index&quot; pod &quot;Cijela stranica&quot;.
         </p>
       </div>
     );

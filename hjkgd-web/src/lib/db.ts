@@ -130,6 +130,19 @@ const MIGRATIONS: { id: string; sql: string }[] = [
     id: '002_pages_in_nav',
     sql: `ALTER TABLE pages ADD COLUMN in_nav INTEGER NOT NULL DEFAULT 1;`,
   },
+  {
+    // Sekcije su preimenovane u odjele, pa im se promijenila i javna adresa.
+    // Linkovi spremljeni prije toga rade i dalje, preko preusmjeravanja u
+    // next.config.mjs, ali ih birac odredista ne bi prepoznao i nudio bi ih
+    // kao rucni unos. Zato se prepisu na novu adresu.
+    id: '003_sekcije_u_odjele',
+    sql: `UPDATE pages
+            SET blocks = REPLACE(blocks, '/sekcije/', '/odjeli/')
+          WHERE blocks LIKE '%/sekcije/%';
+          UPDATE links
+            SET url = REPLACE(url, '/sekcije/', '/odjeli/')
+          WHERE url LIKE '%/sekcije/%';`,
+  },
 ];
 
 let db: DatabaseSync | null = null;

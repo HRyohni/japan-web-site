@@ -23,7 +23,7 @@ export async function generateMetadata({
   return { title: pick(section.name, l), description: excerptFrom(pick(section.body, l)) };
 }
 
-/** One of the society's working sections. It inherits its domain's accent. */
+/** One of the society's working departments. It inherits its domain's accent. */
 export default async function SectionDetail({
   params,
 }: {
@@ -48,7 +48,7 @@ export default async function SectionDetail({
           </ArrowLink>
           <Reveal>
             <Eyebrow className="mb-4 mt-9">
-              {division ? pick(division.name, locale) : 'Sekcija'}
+              {division ? pick(division.name, locale) : 'Odjel'}
             </Eyebrow>
             <h1 className="display text-[clamp(1.9rem,4.2vw,3rem)]">
               {pick(section.name, locale)}

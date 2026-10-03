@@ -197,8 +197,8 @@ export async function saveSectionAction(fd: FormData) {
   if (id) {
     updateSectionById(id, fields);
   } else {
-    // Slug je javna adresa sekcije, pa mora biti jedinstven.
-    const base = slugify(str(fd, 'slug').trim() || name.hr || name.en || 'sekcija');
+    // Slug je javna adresa odjela, pa mora biti jedinstven.
+    const base = slugify(str(fd, 'slug').trim() || name.hr || name.en || 'odjel');
     const slug = uniqueSlug(base, (s) => sectionSlugTaken(s));
     createSection({
       ...fields,
@@ -207,17 +207,17 @@ export async function saveSectionAction(fd: FormData) {
     });
   }
 
-  revalidatePath('/admin/sekcije');
+  revalidatePath('/admin/odjeli');
   revalidatePath('/', 'layout');
-  redirect('/admin/sekcije?saved=1');
+  redirect('/admin/odjeli?saved=1');
 }
 
 export async function deleteSectionAction(fd: FormData) {
   await requireUser();
   deleteSection(int(fd, 'id'));
-  revalidatePath('/admin/sekcije');
+  revalidatePath('/admin/odjeli');
   revalidatePath('/', 'layout');
-  redirect('/admin/sekcije?deleted=1');
+  redirect('/admin/odjeli?deleted=1');
 }
 
 /* ---------- publications ----------------------------------------------- */

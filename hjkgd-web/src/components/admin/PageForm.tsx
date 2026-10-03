@@ -127,13 +127,13 @@ function PageFormInner({
                 className="input"
               />
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Upišite <code>index</code> za naslovnicu odjela.
+                Upišite <code>index</code> za naslovnicu društva.
               </p>
             </div>
 
             <div>
               <label className="field-label mb-1.5 block" htmlFor="division">
-                Odjel
+                Društvo
               </label>
               <select
                 id="division"
@@ -182,7 +182,7 @@ function PageFormInner({
             </div>
 
             {/* Izbornik: samo zajednicke stranice ("site") u njemu stoje —
-                odjeli i vijesti su stalne stavke, a naslovnica je logotip. */}
+                dva drustva i vijesti su stalne stavke, a naslovnica je logotip. */}
             {division === 'site' && slug !== 'index' && slug !== 'kontakt' ? (
               <div className="md:col-span-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-4">
                 <p className="field-label mb-3">Glavni izbornik</p>

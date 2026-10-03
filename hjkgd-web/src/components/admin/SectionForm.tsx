@@ -60,9 +60,9 @@ export function SectionForm({
       <div className="min-w-0 space-y-5">
       <div className="space-y-5 rounded-xl border border-[var(--line)] bg-white p-6">
         <div className="flex items-center justify-between">
-          {/* Nova sekcija jos nema adresu — slug se izvede iz naziva. */}
+          {/* Novi odjel jos nema adresu — slug se izvede iz naziva. */}
           <p className="text-sm font-extrabold">
-            {isNew ? 'Nova sekcija' : `/hr/sekcije/${initial.slug}`}
+            {isNew ? 'Novi odjel' : `/hr/odjeli/${initial.slug}`}
           </p>
           <div className="flex overflow-hidden rounded-lg border border-[var(--line)]">
             {LOCALES.map((l) => (
@@ -84,7 +84,7 @@ export function SectionForm({
 
         <div className="grid gap-5 md:grid-cols-2">
           <FieldInput
-            field={{ kind: 'i18nText', name: 'name', label: 'Naziv sekcije' }}
+            field={{ kind: 'i18nText', name: 'name', label: 'Naziv odjela' }}
             value={name}
             onChange={(v) => setName(v as I18nText)}
             locale={locale}
@@ -111,7 +111,7 @@ export function SectionForm({
           />
           <div>
             <label className="field-label mb-1.5 block" htmlFor="division">
-              Odjel
+              Društvo
             </label>
             <select
               id="division"
@@ -157,7 +157,7 @@ export function SectionForm({
         </div>
 
         <FieldInput
-          field={{ kind: 'i18nMarkdown', name: 'body', label: 'Opis sekcije', rows: 16 }}
+          field={{ kind: 'i18nMarkdown', name: 'body', label: 'Opis odjela', rows: 16 }}
           value={body}
           onChange={(v) => setBody(v as I18nText)}
           locale={locale}
@@ -170,10 +170,10 @@ export function SectionForm({
           type="submit"
           className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-[var(--accent-alt)]"
         >
-          {isNew ? 'Stvori sekciju' : 'Spremi'}
+          {isNew ? 'Stvori odjel' : 'Spremi'}
         </button>
         <Link
-          href="/admin/sekcije"
+          href="/admin/odjeli"
           className="rounded-full border border-[var(--line)] bg-white px-6 py-3 text-sm font-bold transition-colors hover:border-[var(--ink)]"
         >
           Odustani
@@ -186,7 +186,7 @@ export function SectionForm({
             form="delete-section"
             className="ml-auto text-xs font-bold text-red-600 underline underline-offset-4"
           >
-            Obriši sekciju
+            Obriši odjel
           </button>
         ) : null}
       </div>

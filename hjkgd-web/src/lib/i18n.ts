@@ -40,7 +40,7 @@ type Dict = Record<string, Record<Locale, string>>;
 /** UI chrome strings. Content strings live in the database. */
 const STRINGS: Dict = {
   'nav.admin': { hr: 'Uredi', en: 'Admin', ja: '管理' },
-  'nav.divisions': { hr: 'Odjeli', en: 'Divisions', ja: '部門' },
+  'nav.divisions': { hr: 'Društva', en: 'Divisions', ja: '部門' },
   'nav.menu': { hr: 'Meni', en: 'Menu', ja: 'メニュー' },
   'nav.close': { hr: 'Zatvori', en: 'Close', ja: '閉じる' },
 
@@ -70,11 +70,11 @@ const STRINGS: Dict = {
   'news.latest': { hr: 'Najnovije', en: 'Latest', ja: '最新情報' },
 
   'division.switch': {
-    hr: 'Drugi odjel',
+    hr: 'Drugo društvo',
     en: 'Other division',
     ja: '別の部門',
   },
-  'division.visit': { hr: 'Otvori odjel', en: 'Enter division', ja: '部門を見る' },
+  'division.visit': { hr: 'Otvori društvo', en: 'Enter division', ja: '部門を見る' },
 
   'portal.eyebrow': {
     hr: 'OSNOVANO 2001.',
@@ -82,7 +82,7 @@ const STRINGS: Dict = {
     ja: '2001年設立',
   },
   'portal.choose': {
-    hr: 'Odaberite odjel',
+    hr: 'Odaberite društvo',
     en: 'Choose a division',
     ja: '部門をお選びください',
   },

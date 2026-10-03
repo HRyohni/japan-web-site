@@ -16,6 +16,19 @@ const nextConfig = {
     '172.16.*.*',
     '*.local',
   ],
+
+  // Sekcije su preimenovane u odjele. Adrese koje su vec negdje zapisane —
+  // na tudjim stranicama ili u linkovima spremljenim u bazu prije
+  // preimenovanja — moraju i dalje voditi na isti sadrzaj.
+  async redirects() {
+    return [
+      {
+        source: '/:locale(hr|en|ja)/sekcije/:slug',
+        destination: '/:locale/odjeli/:slug',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

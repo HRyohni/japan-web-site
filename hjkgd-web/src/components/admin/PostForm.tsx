@@ -72,7 +72,7 @@ function PostFormInner({
 
   const divisionLabel =
     division === 'both'
-      ? 'Oba odjela'
+      ? 'Oba društva'
       : (divisions.find((d) => d.slug === division)?.name ?? '');
 
   return (
@@ -168,7 +168,7 @@ function PostFormInner({
           </div>
 
           <div>
-            <label className="field-label mb-1.5 block" htmlFor="division">Odjel</label>
+            <label className="field-label mb-1.5 block" htmlFor="division">Društvo</label>
             <select id="division" name="division" value={division}
               onChange={(e) => setDivision(e.target.value)} className="input">
               {divisions
@@ -176,7 +176,7 @@ function PostFormInner({
                 .map((d) => (
                   <option key={d.slug} value={d.slug}>{d.name}</option>
                 ))}
-              <option value="both">Oba odjela</option>
+              <option value="both">Oba društva</option>
             </select>
           </div>
 

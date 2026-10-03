@@ -19,7 +19,7 @@ export type Field =
   | { kind: 'media'; name: string; label: string; help?: string }
   /**
    * Odrediste linka. U uredivacu je padajuci popis postojecih stranica,
-   * sekcija i objava, uz mogucnost rucnog upisa adrese. Sprema se kao obican
+   * odjela i objava, uz mogucnost rucnog upisa adrese. Sprema se kao obican
    * tekst, pa se stare vrijednosti i vanjske adrese i dalje citaju.
    */
   | { kind: 'link'; name: string; label: string; help?: string }

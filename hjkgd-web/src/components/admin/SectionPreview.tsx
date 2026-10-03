@@ -7,9 +7,9 @@ import { renderMarkdown } from '@/lib/markdown';
 import { pick, type Locale } from '@/lib/i18n';
 
 /**
- * Pregled sekcije uz uređivač.
+ * Pregled odjela uz uređivač.
  *
- * Javna stranica sekcije je obična: nadnaslov s imenom odjela, naziv, redak s
+ * Javna stranica odjela je obična: nadnaslov s imenom društva, naziv, redak s
  * voditeljem i opis u Markdownu. Nema dinamičnih dijelova koji bi trebali bazu,
  * pa se ovdje crta istim redoslijedom i istim `renderMarkdown` i `.prose-hjkgd`
  * stilovima kao i na stranici — za razliku od pregleda stranice, ovo nije skica
@@ -55,7 +55,7 @@ export function SectionPreview({
   const text = pick(body, locale);
   const divisionName = isDivisionSlug(division)
     ? pick(DIVISIONS[division].name, locale)
-    : 'Sekcija';
+    : 'Odjel';
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
@@ -76,7 +76,7 @@ export function SectionPreview({
       <div style={vars(division)} className="bg-[var(--bg)]">
         {slug ? (
           <p className="border-b border-[var(--line)] px-7 py-2 font-mono text-[0.7rem] text-[var(--ink-muted)]">
-            /{locale}/sekcije/{slug}
+            /{locale}/odjeli/{slug}
           </p>
         ) : null}
 
@@ -89,7 +89,7 @@ export function SectionPreview({
             className="mt-3 text-[1.85rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
             style={{ fontFamily: 'var(--font-body)' }}
           >
-            {heading || <span className="text-[var(--ink-muted)]">Naziv sekcije…</span>}
+            {heading || <span className="text-[var(--ink-muted)]">Naziv odjela…</span>}
           </h1>
 
           {lead ? (
@@ -106,7 +106,7 @@ export function SectionPreview({
             />
           ) : (
             <p className="mt-7 rounded-lg border border-dashed border-[var(--line)] p-5 text-center text-sm text-[var(--ink-muted)]">
-              Opis sekcije pojavit će se ovdje dok pišete.
+              Opis odjela pojavit će se ovdje dok pišete.
             </p>
           )}
         </div>

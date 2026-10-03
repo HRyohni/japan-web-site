@@ -25,17 +25,17 @@ export default async function SectionsAdmin({
     <div>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Sekcije</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Odjeli</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Radne sekcije društva. Svaka pripada jednom odjelu i ima svoju stranicu.
+            Radni odjeli društva. Svaki pripada gospodarstvu ili kulturi i ima svoju stranicu.
           </p>
         </div>
         {!editing && !creating ? (
           <Link
-            href="/admin/sekcije?nova=1"
+            href="/admin/odjeli?nova=1"
             className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-white"
           >
-            + Nova sekcija
+            + Novi odjel
           </Link>
         ) : null}
       </header>
@@ -47,7 +47,7 @@ export default async function SectionsAdmin({
       ) : null}
       {deleted ? (
         <p className="mb-4 rounded-lg bg-green-50 px-4 py-2.5 text-sm text-green-800">
-          Sekcija je obrisana.
+          Odjel je obrisan.
         </p>
       ) : null}
 
@@ -93,7 +93,7 @@ export default async function SectionsAdmin({
             {sections.map((s) => (
               <li key={s.id}>
                 <a
-                  href={`/admin/sekcije?edit=${s.id}`}
+                  href={`/admin/odjeli?edit=${s.id}`}
                   className="flex items-center gap-4 px-5 py-3.5 hover:bg-[var(--bg-alt)]"
                 >
                   <span

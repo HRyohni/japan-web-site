@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Skupine na popisu. "site" su zajedničke stranice — naslovnica, O društvu,
  * Kontakt, Bilteni. Bez nje bi bile nevidljive u CMS-u, jer nisu ni u jednom
- * odjelu, pa se ne bi mogle urediti.
+ * drustvu, pa se ne bi mogle urediti.
  */
 const GROUPS: { key: string; label: string; colour: string }[] = [
   { key: 'site', label: 'Cijela stranica (zajedničko)', colour: '#141111' },
@@ -38,7 +38,7 @@ export default async function PagesList({
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">Stranice</h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Svaka stranica slaže se od blokova. Naslovnica odjela ima slug <code>index</code>.
+            Svaka stranica slaže se od blokova. Naslovnica društva ima slug <code>index</code>.
           </p>
         </div>
         <Link

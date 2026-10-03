@@ -29,7 +29,7 @@ export default async function Dashboard() {
       <header className="mb-8">
         <h1 className="text-2xl font-extrabold tracking-tight">Pregled</h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Sadržaj je podijeljen na dva odjela. Svaka objava i stranica pripada jednom od njih.
+          Sadržaj je podijeljen na dva društva. Svaka objava i stranica pripada jednom od njih.
         </p>
       </header>
 
@@ -59,7 +59,7 @@ export default async function Dashboard() {
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 {countPosts({ division: slug })} objava ·{' '}
                 {pages.filter((p) => p.division === slug).length} stranica ·{' '}
-                {sections.filter((s) => s.division === slug).length} sekcija
+                {sections.filter((s) => s.division === slug).length} odjela
               </p>
               <div className="mt-4 flex gap-4 text-xs font-bold">
                 <Link href={`/admin/posts/new?division=${slug}`} className="text-[var(--accent)]">

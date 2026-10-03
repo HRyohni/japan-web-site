@@ -973,7 +973,7 @@ function SectionList({ data, ctx }: { data: Record<string, unknown>; ctx: BlockC
           {sections.map((s, i) => {
             const d = getDivision(s.division);
             const card = (
-              <Link href={`${ctx.base}/sekcije/${s.slug}`} className="block h-full">
+              <Link href={`${ctx.base}/odjeli/${s.slug}`} className="block h-full">
                 <article className="group flex h-full flex-col rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-[var(--accent)] hover:shadow-2xl hover:shadow-black/[0.07]">
                   {d && ctx.divisionSlug === 'site' ? (
                     <span className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--accent)]">

@@ -42,7 +42,7 @@ export function linkOptions(): LinkOption[] {
     out.push({
       value: sectionUrl(s.slug),
       label: pick(s.name, 'hr') || s.slug,
-      group: 'Sekcije',
+      group: 'Odjeli',
     });
   }
 

@@ -6,20 +6,26 @@ import { DEFAULT_LOCALE, type Locale } from './i18n';
  *
  * Admin i javna strana moraju racunati iste adrese. Dok je to bilo
  * raspisano na vise mjesta, linkovi "Pogledaj na stranici" su nakon
- * promjene strukture ruta pokazivali na stare /hr/<odjel>/... putanje.
+ * promjene strukture ruta pokazivali na stare /hr/<drustvo>/... putanje.
  */
 
-/** Objave zive na /<jezik>/vijesti/<slug>, bez obzira na odjel. */
+/** Objave zive na /<jezik>/vijesti/<slug>, bez obzira na drustvo. */
 export function postUrl(slug: string, locale: Locale = DEFAULT_LOCALE): string {
   return `/${locale}/vijesti/${slug}`;
 }
 
-/** Sekcije zive na /<jezik>/sekcije/<slug>. */
+/**
+ * Odjeli zive na /<jezik>/odjeli/<slug>.
+ *
+ * Do listopada 2026. je to bilo /sekcije/, pa next.config.mjs trajno
+ * preusmjerava staru adresu — vanjski linkovi i linkovi upisani u bazu
+ * prije preimenovanja i dalje rade.
+ */
 export function sectionUrl(slug: string, locale: Locale = DEFAULT_LOCALE): string {
-  return `/${locale}/sekcije/${slug}`;
+  return `/${locale}/odjeli/${slug}`;
 }
 
-/** Naslovnica odjela: gospodarsko -> /hr/gospodarstvo, kulturno -> /hr/kultura. */
+/** Naslovnica drustva: gospodarsko -> /hr/gospodarstvo, kulturno -> /hr/kultura. */
 export function divisionUrl(division: string, locale: Locale = DEFAULT_LOCALE): string {
   return isDivisionSlug(division) ? `/${locale}/${DIVISIONS[division].path}` : `/${locale}`;
 }
@@ -30,7 +36,7 @@ export function divisionUrl(division: string, locale: Locale = DEFAULT_LOCALE): 
  *   site/index          -> /hr
  *   site/o-nama         -> /hr/o-nama
  *   gospodarsko/index   -> /hr/gospodarstvo
- *   kulturno/zdralovi   -> /hr/zdralovi        (podstranica odjela)
+ *   kulturno/zdralovi   -> /hr/zdralovi        (podstranica drustva)
  */
 export function pageUrl(
   division: string,
