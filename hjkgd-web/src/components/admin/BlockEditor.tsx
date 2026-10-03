@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BLOCK_SCHEMAS, BLOCK_GROUPS, getBlockSchema } from '@/blocks/schemas';
 import { newBlockId, type BlockInstance } from '@/blocks/types';
 import { LOCALES, type Locale } from '@/lib/i18n';
@@ -14,12 +14,29 @@ export function BlockEditor({
   name,
   initial,
   media,
+  onBlocksChange,
 }: {
   name: string;
   initial: BlockInstance[];
   media: MediaOption[];
+  /**
+   * Reports the current tree upward so a preview can draw it. Blocks stay owned
+   * here — lifting the state would push every keystroke in a nested field through
+   * the parent, and the editor is the only thing that needs to re-render on one.
+   * Fired from an effect rather than from the setters so the parent is never asked
+   * to update while this component is still rendering.
+   */
+  onBlocksChange?: (blocks: BlockInstance[]) => void;
 }) {
   const [blocks, setBlocks] = useState<BlockInstance[]>(initial);
+
+  useEffect(() => {
+    onBlocksChange?.(blocks);
+    // onBlocksChange is a parent setter; including it would re-fire on every
+    // parent render for callers that pass an inline arrow.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocks]);
+
   const [locale, setLocale] = useState<Locale>('hr');
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(initial[0]?.id ?? null);

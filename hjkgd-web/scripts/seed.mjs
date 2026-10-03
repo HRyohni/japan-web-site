@@ -124,6 +124,13 @@ const MIME = {
 /** filename in the scrape -> media id in the new database */
 const mediaByName = new Map();
 
+/**
+ * The name a scraped file is stored under: lowercased, punctuation flattened. Must stay
+ * identical to the `dest` importMedia() writes, since that is the media.filename the
+ * lookups further down match on.
+ */
+const storedName = (name) => name.toLowerCase().replace(/[^a-z0-9.\-_]/g, '-');
+
 function walk(dir) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
@@ -150,7 +157,7 @@ function importMedia() {
 
     const base = path.basename(full);
     // Deterministic destination name so re-running the seed does not duplicate.
-    const dest = base.toLowerCase().replace(/[^a-z0-9.\-_]/g, '-');
+    const dest = storedName(base);
     const destPath = path.join(UPLOAD_DIR, dest);
 
     if (!fs.existsSync(destPath)) fs.copyFileSync(full, destPath);
@@ -171,23 +178,29 @@ function importMedia() {
 
 importMedia();
 
-const mediaUrl = (name) => mediaByName.get(name.toLowerCase())?.url ?? '';
-const mediaId = (name) => mediaByName.get(name.toLowerCase())?.id ?? null;
-
 /**
- * One specific file, by name — imageNamed('nadajapan_04.jpg').
+ * Both lookups answer from the media TABLE when the scrape map is empty.
  *
- * Falls back to the media table when the scrape map is empty, because importMedia()
- * returns early on a machine without hjkgd_scrape/. Media rows are upserted and never
- * dropped, so a picture imported by an earlier run still resolves there; the scrape is
- * only how it first got in.
+ * importMedia() returns early on any machine without hjkgd_scrape/, and the server is
+ * exactly that. Without the fallback a re-seed there wiped the bulletins — the
+ * publications are rebuilt from scratch on every run, and mediaUrl() handing back ''
+ * made every one of them skip. Media rows are upserted and never dropped, so the files
+ * imported by the first run are still the right answer.
  */
-function imageNamed(filename) {
-  const name = filename.toLowerCase();
-  const fromScrape = mediaByName.get(name)?.id;
+const mediaRow = (name) =>
+  db.prepare('SELECT id, filename FROM media WHERE filename = ?').get(storedName(name));
+
+const mediaUrl = (name) => {
+  const fromScrape = mediaByName.get(name.toLowerCase())?.url;
   if (fromScrape) return fromScrape;
-  return db.prepare('SELECT id FROM media WHERE filename = ?').get(name)?.id ?? null;
-}
+  const row = mediaRow(name);
+  return row ? `/api/media/${row.filename}` : '';
+};
+
+const mediaId = (name) => mediaByName.get(name.toLowerCase())?.id ?? mediaRow(name)?.id ?? null;
+
+/** One specific file, by name — imageNamed('nadajapan_04.jpg'). */
+const imageNamed = mediaId;
 
 /**
  * First image whose filename contains any of the given fragments.
@@ -1553,6 +1566,17 @@ The society is based in Zagreb, with a branch in Zadar. Most members work volunt
         { title: { hr: 'Marta Butorac' }, meta: { hr: 'Potpredsjednica', en: 'Vice-president' } },
         { title: { hr: 'Krešimir Rajki' }, meta: { hr: 'Potpredsjednik', en: 'Vice-president' } },
         { title: { hr: 'Neno Rakić' }, meta: { hr: 'Tajnik', en: 'Secretary' } },
+        {
+          title: { hr: 'Nada Caren' },
+          meta: {
+            hr: 'Osnivačica i počasna članica',
+            en: 'Founder and honorary member',
+          },
+          text: {
+            hr: 'Prva predsjednica Društva i utemeljiteljica projekta „Tisuću ždralova iz Hrvatske za Hirošimu”.',
+            en: 'First president of the society and founder of "A Thousand Cranes from Croatia for Hiroshima".',
+          },
+        },
         {
           title: { hr: 'Počasni članovi', en: 'Honorary members' },
           meta: { hr: '', en: '' },

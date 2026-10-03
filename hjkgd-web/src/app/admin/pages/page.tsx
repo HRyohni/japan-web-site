@@ -5,8 +5,23 @@ import { currentUser } from '@/lib/auth';
 import { DIVISIONS, DIVISION_SLUGS } from '@/config/divisions';
 import { pick } from '@/lib/i18n';
 import { listPages } from '@/lib/repo';
+import { pageUrl } from '@/lib/urls';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * Skupine na popisu. "site" su zajedničke stranice — naslovnica, O društvu,
+ * Kontakt, Bilteni. Bez nje bi bile nevidljive u CMS-u, jer nisu ni u jednom
+ * odjelu, pa se ne bi mogle urediti.
+ */
+const GROUPS: { key: string; label: string; colour: string }[] = [
+  { key: 'site', label: 'Cijela stranica (zajedničko)', colour: '#141111' },
+  ...DIVISION_SLUGS.map((slug) => ({
+    key: slug,
+    label: pick(DIVISIONS[slug].fullName, 'hr'),
+    colour: DIVISIONS[slug].accent.accent,
+  })),
+];
 
 export default async function PagesList({
   searchParams,
@@ -46,22 +61,19 @@ export default async function PagesList({
       ) : null}
 
       <div className="space-y-6">
-        {DIVISION_SLUGS.map((slug) => {
-          const inDivision = pages.filter((p) => p.division === slug);
+        {GROUPS.map((group) => {
+          const inGroup = pages.filter((p) => p.division === group.key);
           return (
-            <section key={slug}>
-              <h2
-                className="mb-2 text-sm font-extrabold"
-                style={{ color: DIVISIONS[slug].accent.accent }}
-              >
-                {pick(DIVISIONS[slug].fullName, 'hr')}
+            <section key={group.key}>
+              <h2 className="mb-2 text-sm font-extrabold" style={{ color: group.colour }}>
+                {group.label}
               </h2>
               <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
-                {inDivision.length === 0 ? (
+                {inGroup.length === 0 ? (
                   <p className="p-5 text-sm text-[var(--ink-muted)]">Nema stranica.</p>
                 ) : (
                   <ul className="divide-y divide-[var(--line)]">
-                    {inDivision.map((p) => (
+                    {inGroup.map((p) => (
                       <li key={p.id}>
                         <Link
                           href={`/admin/pages/${p.id}`}
@@ -76,8 +88,9 @@ export default async function PagesList({
                             <span className="block truncate text-sm font-bold">
                               {pick(p.title, 'hr') || p.slug}
                             </span>
+                            {/* Prava adresa, ista koju racuna i javna strana. */}
                             <span className="block truncate text-xs text-[var(--ink-muted)]">
-                              /{slug}/{p.slug === 'index' ? '' : p.slug}
+                              {pageUrl(p.division, p.slug)}
                             </span>
                           </span>
                           <span className="shrink-0 text-xs text-[var(--ink-muted)]">

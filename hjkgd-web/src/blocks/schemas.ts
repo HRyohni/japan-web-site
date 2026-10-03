@@ -139,7 +139,12 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
           { kind: 'i18nTextarea', name: 'text', label: 'Tekst', rows: 4 },
           { kind: 'media', name: 'image', label: 'Slika' },
           { kind: 'text', name: 'href', label: 'Link' },
-          { kind: 'i18nText', name: 'meta', label: 'Sitni tekst (npr. godina)' },
+          {
+            kind: 'i18nText',
+            name: 'meta',
+            label: 'Sitni tekst iznad naslova',
+            help: 'Npr. uloga u društvu ili godina. Prikazuje se crveno, iznad naslova kartice.',
+          },
         ],
       },
       toneField,
