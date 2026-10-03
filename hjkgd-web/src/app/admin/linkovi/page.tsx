@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { listLinks } from '@/lib/repo';
 import { pick } from '@/lib/i18n';
+import { linkOptions } from '@/lib/adminHelpers';
+import { LinkPickerInput } from '@/components/admin/FieldInput';
 import { saveLinkAction, deleteLinkAction } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +18,7 @@ export default async function LinksAdmin({
   if (!(await currentUser())) redirect('/admin/login');
   const { saved, deleted } = await searchParams;
   const links = listLinks();
+  const targets = linkOptions();
 
   return (
     <div>
@@ -48,7 +51,9 @@ export default async function LinksAdmin({
         </div>
         <div className="sm:col-span-2">
           <label className="field-label mb-1.5 block">Web adresa</label>
-          <input name="url" className="input" placeholder="https://" />
+          {/* Veleposlanstva i ministarstva su vanjske adrese, pa ce tu najcesce
+              ici rucni unos; popis sluzi za linkove na vlastitu stranicu. */}
+          <LinkPickerInput name="url" targets={targets} />
         </div>
         <div className="sm:col-span-2">
           <label className="field-label mb-1.5 block">Adresa</label>

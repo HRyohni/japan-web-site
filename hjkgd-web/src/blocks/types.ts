@@ -17,6 +17,12 @@ export type Field =
   | { kind: 'number'; name: string; label: string; min?: number; max?: number; help?: string }
   | { kind: 'boolean'; name: string; label: string; help?: string }
   | { kind: 'media'; name: string; label: string; help?: string }
+  /**
+   * Odrediste linka. U uredivacu je padajuci popis postojecih stranica,
+   * sekcija i objava, uz mogucnost rucnog upisa adrese. Sprema se kao obican
+   * tekst, pa se stare vrijednosti i vanjske adrese i dalje citaju.
+   */
+  | { kind: 'link'; name: string; label: string; help?: string }
   | {
       kind: 'select';
       name: string;

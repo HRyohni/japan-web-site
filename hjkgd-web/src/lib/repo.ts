@@ -49,6 +49,8 @@ export interface Page {
   blocks: BlockInstance[];
   seo: I18nText;
   navOrder: number;
+  /** Stoji li stranica u glavnom izborniku. */
+  inNav: boolean;
   updatedAt: string;
 }
 
@@ -149,6 +151,8 @@ function toPage(r: Row): Page {
     blocks: json<BlockInstance[]>(r.blocks, []),
     seo: json<I18nText>(r.seo, {}),
     navOrder: Number(r.nav_order ?? 0),
+    // Stupac je dodan naknadno; stariji redci ga nemaju, pa je zadano "da".
+    inNav: r.in_nav == null ? true : Number(r.in_nav) !== 0,
     updatedAt: String(r.updated_at ?? ''),
   };
 }
@@ -381,13 +385,14 @@ export interface PageInput {
   blocks: BlockInstance[];
   seo: I18nText;
   navOrder: number;
+  inNav: boolean;
 }
 
 export function createPage(input: PageInput): number {
   const r = getDb()
     .prepare(
-      `INSERT INTO pages (slug, division, status, title, blocks, seo, nav_order, created_at, updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO pages (slug, division, status, title, blocks, seo, nav_order, in_nav, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`,
     )
     .run(
       input.slug,
@@ -397,6 +402,7 @@ export function createPage(input: PageInput): number {
       stringify(input.blocks),
       stringify(input.seo),
       input.navOrder,
+      input.inNav ? 1 : 0,
       nowIso(),
       nowIso(),
     );
@@ -406,7 +412,8 @@ export function createPage(input: PageInput): number {
 export function updatePage(id: number, input: PageInput): void {
   getDb()
     .prepare(
-      `UPDATE pages SET slug = ?, division = ?, status = ?, title = ?, blocks = ?, seo = ?, nav_order = ?, updated_at = ?
+      `UPDATE pages SET slug = ?, division = ?, status = ?, title = ?, blocks = ?, seo = ?,
+         nav_order = ?, in_nav = ?, updated_at = ?
        WHERE id = ?`,
     )
     .run(
@@ -417,9 +424,36 @@ export function updatePage(id: number, input: PageInput): void {
       stringify(input.blocks),
       stringify(input.seo),
       input.navOrder,
+      input.inNav ? 1 : 0,
       nowIso(),
       id,
     );
+}
+
+/** Sljedece slobodno mjesto u izborniku, da nova stranica padne na kraj. */
+export function nextNavOrder(): number {
+  const row = getDb()
+    .prepare("SELECT MAX(nav_order) AS m FROM pages WHERE division = 'site'")
+    .get() as { m: number | null } | undefined;
+  return Math.max(40, (row?.m ?? 0) + 1);
+}
+
+/**
+ * Zajednicke stranice koje stoje u glavnom izborniku.
+ *
+ * Naslovnica ("index") i kontakt se preskacu: naslovnica je logotip, a kontakt
+ * je zaseban gumb, pa bi se u izborniku pojavili dvaput.
+ */
+export function navPages(): Page[] {
+  return getDb()
+    .prepare(
+      `SELECT * FROM pages
+        WHERE division = 'site' AND status = 'published'
+          AND in_nav = 1 AND slug NOT IN ('index', 'kontakt')
+        ORDER BY nav_order, slug`,
+    )
+    .all()
+    .map((r) => toPage(r as Row));
 }
 
 export function deletePage(id: number): void {
@@ -497,6 +531,46 @@ export function updateSectionById(id: number, s: Omit<Section, 'id' | 'slug'>): 
 export function getSectionById(id: number): Section | null {
   const row = getDb().prepare('SELECT * FROM sections WHERE id = ?').get(id) as Row | undefined;
   return row ? toSection(row) : null;
+}
+
+export function createSection(s: Omit<Section, 'id'>): number {
+  const r = getDb()
+    .prepare(
+      `INSERT INTO sections (slug, division, name, lead, lead_role, body, order_index, status)
+       VALUES (?,?,?,?,?,?,?,?)`,
+    )
+    .run(
+      s.slug,
+      s.division,
+      stringify(s.name),
+      s.lead,
+      stringify(s.leadRole),
+      stringify(s.body),
+      s.orderIndex,
+      s.status,
+    );
+  return Number(r.lastInsertRowid);
+}
+
+export function deleteSection(id: number): void {
+  getDb().prepare('DELETE FROM sections WHERE id = ?').run(id);
+}
+
+/** Slug is the section's public address, so it has to stay unique. */
+export function sectionSlugTaken(slug: string, exceptId?: number): boolean {
+  const row = getDb().prepare('SELECT id FROM sections WHERE slug = ?').get(slug) as
+    | { id: number }
+    | undefined;
+  if (!row) return false;
+  return exceptId == null || row.id !== exceptId;
+}
+
+/** Next free order index, so a new section lands at the end of its domain. */
+export function nextSectionOrder(division: string): number {
+  const row = getDb()
+    .prepare('SELECT MAX(order_index) AS m FROM sections WHERE division = ?')
+    .get(division) as { m: number | null } | undefined;
+  return (row?.m ?? 0) + 1;
 }
 
 /* ---------- publications ---------------------------------------------- */

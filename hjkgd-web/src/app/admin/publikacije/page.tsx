@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { listAllPublications } from '@/lib/repo';
 import { pick } from '@/lib/i18n';
+import { linkOptions } from '@/lib/adminHelpers';
+import { LinkPickerInput } from '@/components/admin/FieldInput';
 import { savePublicationAction, deletePublicationAction } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -16,13 +18,14 @@ export default async function PublicationsAdmin({
   if (!(await currentUser())) redirect('/admin/login');
   const { saved, deleted } = await searchParams;
   const pubs = listAllPublications();
+  const targets = linkOptions();
 
   return (
     <div>
       <header className="mb-6">
         <h1 className="text-2xl font-extrabold tracking-tight">Bilteni</h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Godišnje publikacije. Prenesite PDF u medijateku, pa ovdje zalijepite njegovu adresu.
+          Godišnje publikacije. Prenesite PDF u medijateku, pa ga ovdje odaberite s popisa.
         </p>
       </header>
 
@@ -43,8 +46,8 @@ export default async function PublicationsAdmin({
           <input name="title.hr" className="input" placeholder="Bilten 2025" />
         </div>
         <div className="sm:col-span-2">
-          <label className="field-label mb-1.5 block">Adresa PDF-a</label>
-          <input name="fileUrl" className="input" placeholder="/api/media/bilten-2025-a1b2.pdf" />
+          <label className="field-label mb-1.5 block">PDF</label>
+          <LinkPickerInput name="fileUrl" targets={targets} />
         </div>
         <div>
           <label className="field-label mb-1.5 block">Status</label>

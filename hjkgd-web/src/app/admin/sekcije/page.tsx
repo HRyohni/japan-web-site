@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { currentUser } from '@/lib/auth';
 import { listSections } from '@/lib/repo';
 import { divisionOptions, mediaOptions } from '@/lib/adminHelpers';
-import { SectionForm } from '@/components/admin/SectionForm';
+import { SectionForm, DeleteSectionForm } from '@/components/admin/SectionForm';
 import { pick } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
@@ -11,21 +12,32 @@ export const dynamic = 'force-dynamic';
 export default async function SectionsAdmin({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; edit?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; edit?: string; nova?: string }>;
 }) {
   if (!(await currentUser())) redirect('/admin/login');
-  const { saved, edit } = await searchParams;
+  const { saved, deleted, edit, nova } = await searchParams;
 
   const sections = listSections();
   const editing = edit ? sections.find((s) => String(s.id) === edit) : null;
+  const creating = nova === '1' && !editing;
 
   return (
     <div>
-      <header className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight">Sekcije</h1>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Radne sekcije društva. Svaka pripada jednom odjelu i ima svoju stranicu.
-        </p>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">Sekcije</h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Radne sekcije društva. Svaka pripada jednom odjelu i ima svoju stranicu.
+          </p>
+        </div>
+        {!editing && !creating ? (
+          <Link
+            href="/admin/sekcije?nova=1"
+            className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-white"
+          >
+            + Nova sekcija
+          </Link>
+        ) : null}
       </header>
 
       {saved ? (
@@ -33,21 +45,46 @@ export default async function SectionsAdmin({
           Spremljeno.
         </p>
       ) : null}
+      {deleted ? (
+        <p className="mb-4 rounded-lg bg-green-50 px-4 py-2.5 text-sm text-green-800">
+          Sekcija je obrisana.
+        </p>
+      ) : null}
 
       {editing ? (
+        <>
+          {/* Izvan SectionForma: forma se ne smije ugnijezditi u formu. */}
+          <DeleteSectionForm id={editing.id} />
+          <SectionForm
+            media={mediaOptions()}
+            divisions={divisionOptions()}
+            initial={{
+              id: editing.id,
+              slug: editing.slug,
+              division: editing.division,
+              status: editing.status,
+              name: editing.name,
+              lead: editing.lead,
+              leadRole: editing.leadRole,
+              body: editing.body,
+              orderIndex: editing.orderIndex,
+            }}
+          />
+        </>
+      ) : creating ? (
         <SectionForm
           media={mediaOptions()}
           divisions={divisionOptions()}
           initial={{
-            id: editing.id,
-            slug: editing.slug,
-            division: editing.division,
-            status: editing.status,
-            name: editing.name,
-            lead: editing.lead,
-            leadRole: editing.leadRole,
-            body: editing.body,
-            orderIndex: editing.orderIndex,
+            id: 0,
+            slug: '',
+            division: 'kulturno',
+            status: 'draft',
+            name: {},
+            lead: '',
+            leadRole: {},
+            body: {},
+            orderIndex: 0,
           }}
         />
       ) : (

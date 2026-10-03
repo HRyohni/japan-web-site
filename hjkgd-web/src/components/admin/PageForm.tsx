@@ -9,8 +9,10 @@ import { BlockEditor } from './BlockEditor';
 import {
   FieldInput,
   MediaLibraryProvider,
+  LinkTargetsProvider,
   useMediaList,
   type MediaOption,
+  type LinkOption,
 } from './FieldInput';
 import { PagePreview } from './PagePreview';
 import { savePageAction } from '@/app/admin/actions';
@@ -23,6 +25,7 @@ export interface PageFormValues {
   title: I18nText;
   seo: I18nText;
   navOrder: number;
+  inNav: boolean;
   blocks: BlockInstance[];
 }
 
@@ -30,11 +33,14 @@ export function PageForm(props: {
   initial: PageFormValues;
   media: MediaOption[];
   divisions: { slug: string; name: string }[];
+  links?: LinkOption[];
 }) {
   // The provider sits above the form so the preview sees freshly uploaded images too.
   return (
     <MediaLibraryProvider initial={props.media}>
-      <PageFormInner {...props} />
+      <LinkTargetsProvider targets={props.links ?? []}>
+        <PageFormInner {...props} />
+      </LinkTargetsProvider>
     </MediaLibraryProvider>
   );
 }
@@ -47,6 +53,7 @@ function PageFormInner({
   initial: PageFormValues;
   media: MediaOption[];
   divisions: { slug: string; name: string }[];
+  links?: LinkOption[];
 }) {
   const media = useMediaList(fallbackMedia);
 
@@ -59,6 +66,8 @@ function PageFormInner({
   const [division, setDivision] = useState(initial.division);
   const [status, setStatus] = useState(initial.status);
   const [blocks, setBlocks] = useState<BlockInstance[]>(initial.blocks);
+  const [inNav, setInNav] = useState(initial.inNav);
+  const [navOrder, setNavOrder] = useState(initial.navOrder);
 
   return (
     <form
@@ -172,7 +181,43 @@ function PageFormInner({
               />
             </div>
 
-            <input type="hidden" name="navOrder" value={initial.navOrder} />
+            {/* Izbornik: samo zajednicke stranice ("site") u njemu stoje —
+                odjeli i vijesti su stalne stavke, a naslovnica je logotip. */}
+            {division === 'site' && slug !== 'index' && slug !== 'kontakt' ? (
+              <div className="md:col-span-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-4">
+                <p className="field-label mb-3">Glavni izbornik</p>
+                <div className="flex flex-wrap items-center gap-6">
+                  <label className="flex items-center gap-2.5 text-sm font-medium">
+                    <input
+                      type="checkbox"
+                      name="inNav"
+                      className="h-4 w-4"
+                      checked={inNav}
+                      onChange={(e) => setInNav(e.target.checked)}
+                    />
+                    Prikaži u izborniku
+                  </label>
+
+                  <label className="flex items-center gap-2.5 text-sm">
+                    <span className="text-[var(--ink-muted)]">Redoslijed</span>
+                    <input
+                      name="navOrder"
+                      type="number"
+                      value={navOrder}
+                      onChange={(e) => setNavOrder(Number(e.target.value) || 0)}
+                      className="input w-24"
+                      disabled={!inNav}
+                    />
+                  </label>
+                </div>
+                <p className="mt-2.5 text-xs text-[var(--ink-muted)]">
+                  Manji broj je bliže početku. Gospodarstvo i Kultura su na 20 i 21,
+                  Vijesti na 30 — pa npr. 10 stavlja stranicu ispred njih, a 40 iza.
+                </p>
+              </div>
+            ) : (
+              <input type="hidden" name="navOrder" value={initial.navOrder} />
+            )}
           </div>
         </div>
 

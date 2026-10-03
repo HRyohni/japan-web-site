@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import { currentUser } from '@/lib/auth';
 import { PageForm } from '@/components/admin/PageForm';
-import { mediaOptions, divisionOptions } from '@/lib/adminHelpers';
+import { mediaOptions, divisionOptions, linkOptions } from '@/lib/adminHelpers';
 import { getPageById } from '@/lib/repo';
 import { pick } from '@/lib/i18n';
 import { pageUrl } from '@/lib/urls';
@@ -34,6 +34,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
       <PageForm
         media={mediaOptions()}
         divisions={divisionOptions()}
+        links={linkOptions()}
         initial={{
           id: page.id,
           slug: page.slug,
@@ -42,6 +43,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
           title: page.title,
           seo: page.seo,
           navOrder: page.navOrder,
+          inNav: page.inNav,
           blocks: page.blocks,
         }}
       />

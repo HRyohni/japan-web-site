@@ -25,6 +25,11 @@ import {
   updatePage,
   updatePost,
   updateSectionById,
+  nextNavOrder,
+  createSection,
+  deleteSection,
+  sectionSlugTaken,
+  nextSectionOrder,
   upsertLink,
   upsertPublication,
   type Status,
@@ -140,14 +145,18 @@ export async function savePageAction(fd: FormData) {
   const title = i18n(fd, 'title');
   const slug = slugify(str(fd, 'slug').trim() || title.hr || 'stranica');
 
+  const division = str(fd, 'division') || 'kulturno';
+
   const input = {
     slug,
-    division: str(fd, 'division') || 'kulturno',
+    division,
     status: status(fd),
     title,
     blocks: parseJson<BlockInstance[]>(str(fd, 'blocks'), []),
     seo: i18n(fd, 'seo'),
-    navOrder: int(fd, 'navOrder', 0),
+    // Nova stranica ide na kraj izbornika, da ne preskoci postojece stavke.
+    navOrder: int(fd, 'navOrder', 0) || (id ? 0 : nextNavOrder()),
+    inNav: str(fd, 'inNav') === 'on',
   };
 
   if (id) updatePage(id, input);
@@ -170,19 +179,45 @@ export async function deletePageAction(fd: FormData) {
 
 export async function saveSectionAction(fd: FormData) {
   await requireUser();
-  const id = int(fd, 'id');
-  updateSectionById(id, {
-    division: str(fd, 'division') || 'kulturno',
-    name: i18n(fd, 'name'),
+
+  const id = int(fd, 'id', 0);
+  const name = i18n(fd, 'name');
+  const division = str(fd, 'division') || 'kulturno';
+
+  const fields = {
+    division,
+    name,
     lead: str(fd, 'lead'),
     leadRole: i18n(fd, 'leadRole'),
     body: i18n(fd, 'body'),
     orderIndex: int(fd, 'orderIndex', 0),
     status: status(fd),
-  });
+  };
+
+  if (id) {
+    updateSectionById(id, fields);
+  } else {
+    // Slug je javna adresa sekcije, pa mora biti jedinstven.
+    const base = slugify(str(fd, 'slug').trim() || name.hr || name.en || 'sekcija');
+    const slug = uniqueSlug(base, (s) => sectionSlugTaken(s));
+    createSection({
+      ...fields,
+      slug,
+      orderIndex: fields.orderIndex || nextSectionOrder(division),
+    });
+  }
+
   revalidatePath('/admin/sekcije');
   revalidatePath('/', 'layout');
   redirect('/admin/sekcije?saved=1');
+}
+
+export async function deleteSectionAction(fd: FormData) {
+  await requireUser();
+  deleteSection(int(fd, 'id'));
+  revalidatePath('/admin/sekcije');
+  revalidatePath('/', 'layout');
+  redirect('/admin/sekcije?deleted=1');
 }
 
 /* ---------- publications ----------------------------------------------- */

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { currentUser } from '@/lib/auth';
 import { PageForm } from '@/components/admin/PageForm';
-import { mediaOptions, divisionOptions } from '@/lib/adminHelpers';
+import { mediaOptions, divisionOptions, linkOptions } from '@/lib/adminHelpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,14 +20,16 @@ export default async function NewPage({
       <PageForm
         media={mediaOptions()}
         divisions={divisionOptions()}
+        links={linkOptions()}
         initial={{
           id: 0,
           slug: '',
-          division: division || 'kulturno',
+          division: division || 'site',
           status: 'draft',
           title: {},
           seo: {},
           navOrder: 0,
+          inNav: true,
           blocks: [],
         }}
       />

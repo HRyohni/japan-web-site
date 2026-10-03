@@ -123,6 +123,13 @@ const MIGRATIONS: { id: string; sql: string }[] = [
     );
     `,
   },
+  {
+    // Zajednicke stranice ("site") pojavljuju se u glavnom izborniku. Stranica
+    // koja tamo ne treba stajati — npr. odredisna za jednu akciju — iskljuci se
+    // ovom zastavicom. Zadano je 1, pa nova stranica bude vidljiva sama od sebe.
+    id: '002_pages_in_nav',
+    sql: `ALTER TABLE pages ADD COLUMN in_nav INTEGER NOT NULL DEFAULT 1;`,
+  },
 ];
 
 let db: DatabaseSync | null = null;

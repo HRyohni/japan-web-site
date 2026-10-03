@@ -46,7 +46,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       { kind: 'i18nTextarea', name: 'lead', label: 'Uvodni tekst', rows: 3 },
       { kind: 'media', name: 'image', label: 'Slika' },
       { kind: 'i18nText', name: 'ctaLabel', label: 'Tekst na gumbu' },
-      { kind: 'text', name: 'ctaHref', label: 'Link gumba', placeholder: '/kulturno/vijesti' },
+      { kind: 'link', name: 'ctaHref', label: 'Link gumba' },
       { kind: 'boolean', name: 'showScroll', label: 'Prikaži "listaj dalje"' },
     ],
     defaults: { showScroll: true },
@@ -74,7 +74,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       { kind: 'i18nText', name: 'eyebrow', label: 'Nadnaslov' },
       { kind: 'i18nMarkdown', name: 'body', label: 'Tekst', rows: 8 },
       { kind: 'i18nText', name: 'ctaLabel', label: 'Tekst na gumbu' },
-      { kind: 'text', name: 'ctaHref', label: 'Link gumba' },
+      { kind: 'link', name: 'ctaHref', label: 'Link gumba' },
       toneField,
     ],
     defaults: { tone: 'plain' },
@@ -138,7 +138,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
           { kind: 'i18nText', name: 'title', label: 'Naslov' },
           { kind: 'i18nTextarea', name: 'text', label: 'Tekst', rows: 4 },
           { kind: 'media', name: 'image', label: 'Slika' },
-          { kind: 'text', name: 'href', label: 'Link' },
+          { kind: 'link', name: 'href', label: 'Link' },
           {
             kind: 'i18nText',
             name: 'meta',
@@ -205,7 +205,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       { kind: 'i18nTextarea', name: 'body', label: 'Tekst', rows: 6 },
       { kind: 'media', name: 'image', label: 'Slika' },
       { kind: 'i18nText', name: 'ctaLabel', label: 'Tekst na gumbu' },
-      { kind: 'text', name: 'ctaHref', label: 'Link gumba' },
+      { kind: 'link', name: 'ctaHref', label: 'Link gumba' },
       {
         kind: 'select',
         name: 'imageSide',
@@ -239,7 +239,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       { kind: 'i18nTextarea', name: 'body', label: 'Tekst', rows: 5 },
       { kind: 'media', name: 'image', label: 'Slika' },
       { kind: 'i18nText', name: 'ctaLabel', label: 'Tekst na gumbu' },
-      { kind: 'text', name: 'ctaHref', label: 'Link gumba' },
+      { kind: 'link', name: 'ctaHref', label: 'Link gumba' },
       {
         kind: 'repeater',
         name: 'items',
@@ -248,7 +248,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
         fields: [
           { kind: 'i18nText', name: 'title', label: 'Naslov' },
           { kind: 'i18nTextarea', name: 'text', label: 'Opis', rows: 2 },
-          { kind: 'text', name: 'href', label: 'Link' },
+          { kind: 'link', name: 'href', label: 'Link' },
         ],
       },
       {
@@ -272,7 +272,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
       { kind: 'i18nText', name: 'heading', label: 'Naslov' },
       { kind: 'i18nTextarea', name: 'text', label: 'Tekst', rows: 3 },
       { kind: 'i18nText', name: 'ctaLabel', label: 'Tekst na gumbu' },
-      { kind: 'text', name: 'ctaHref', label: 'Link gumba' },
+      { kind: 'link', name: 'ctaHref', label: 'Link gumba' },
       toneField,
     ],
     defaults: { tone: 'deep' },
@@ -395,7 +395,7 @@ export const BLOCK_SCHEMAS: BlockDefinition[] = [
         itemLabel: 'Dokument',
         fields: [
           { kind: 'i18nText', name: 'title', label: 'Naziv' },
-          { kind: 'text', name: 'href', label: 'Link / putanja' },
+          { kind: 'link', name: 'href', label: 'Link / putanja' },
           { kind: 'i18nText', name: 'meta', label: 'Sitni tekst' },
         ],
       },

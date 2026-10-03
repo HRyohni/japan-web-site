@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS pages (
   division TEXT NOT NULL DEFAULT 'kulturno', status TEXT NOT NULL DEFAULT 'draft',
   title TEXT NOT NULL DEFAULT '{}', blocks TEXT NOT NULL DEFAULT '[]',
   seo TEXT NOT NULL DEFAULT '{}', nav_order INTEGER NOT NULL DEFAULT 0,
+  in_nav INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(division, slug));
 CREATE TABLE IF NOT EXISTS sections (
@@ -88,7 +89,10 @@ CREATE TABLE IF NOT EXISTS links (
   order_index INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '{}');
 `);
-db.prepare(`INSERT OR IGNORE INTO _migrations (id) VALUES ('001_init')`).run();
+// Shema gore vec sadrzi sve iz obje migracije, pa ih oznaci primijenjenima.
+for (const m of ['001_init', '002_pages_in_nav']) {
+  db.prepare('INSERT OR IGNORE INTO _migrations (id) VALUES (?)').run(m);
+}
 
 const J = (v) => JSON.stringify(v ?? null);
 const now = () => new Date().toISOString();
@@ -1694,7 +1698,8 @@ page(
     block('publicationList', { limit: 0, tone: 'plain' }),
   ],
   {},
-  3,
+  // Iza Vijesti (30) u izborniku; "O drustvu" je na 1, odjeli na 20 i 21.
+  40,
 );
 
 page(

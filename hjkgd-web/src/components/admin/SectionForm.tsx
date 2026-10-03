@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { LOCALES, type Locale } from '@/lib/i18n';
 import type { I18nText } from '@/blocks/types';
 import { FieldInput, type MediaOption } from './FieldInput';
-import { saveSectionAction } from '@/app/admin/actions';
+import { saveSectionAction, deleteSectionAction } from '@/app/admin/actions';
 
 export function SectionForm({
   initial,
@@ -32,6 +32,8 @@ export function SectionForm({
   const [leadRole, setLeadRole] = useState<I18nText>(initial.leadRole);
   const [body, setBody] = useState<I18nText>(initial.body);
 
+  const isNew = !initial.id;
+
   return (
     <form action={saveSectionAction} className="space-y-5">
       <input type="hidden" name="id" value={initial.id} />
@@ -47,7 +49,10 @@ export function SectionForm({
 
       <div className="space-y-5 rounded-xl border border-[var(--line)] bg-white p-6">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-extrabold">/{initial.slug}</p>
+          {/* Nova sekcija jos nema adresu — slug se izvede iz naziva. */}
+          <p className="text-sm font-extrabold">
+            {isNew ? 'Nova sekcija' : `/hr/sekcije/${initial.slug}`}
+          </p>
           <div className="flex overflow-hidden rounded-lg border border-[var(--line)]">
             {LOCALES.map((l) => (
               <button
@@ -131,20 +136,43 @@ export function SectionForm({
         />
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="rounded-lg bg-[var(--accent)] px-6 py-3 text-sm font-bold text-white"
+          className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-[var(--accent-alt)]"
         >
-          Spremi
+          {isNew ? 'Stvori sekciju' : 'Spremi'}
         </button>
         <Link
           href="/admin/sekcije"
-          className="rounded-lg border border-[var(--line)] bg-white px-5 py-2.5 text-sm font-bold"
+          className="rounded-full border border-[var(--line)] bg-white px-6 py-3 text-sm font-bold transition-colors hover:border-[var(--ink)]"
         >
           Odustani
         </Link>
+
+        {/* Brisanje ide kroz vlastitu formu — forma se ne smije ugnijezditi. */}
+        {!isNew ? (
+          <button
+            type="submit"
+            form="delete-section"
+            className="ml-auto text-xs font-bold text-red-600 underline underline-offset-4"
+          >
+            Obriši sekciju
+          </button>
+        ) : null}
       </div>
+    </form>
+  );
+}
+
+/**
+ * Stoji izvan SectionForma da `form="delete-section"` ima na sto pokazati —
+ * forma unutar forme nije dopustena.
+ */
+export function DeleteSectionForm({ id }: { id: number }) {
+  return (
+    <form id="delete-section" action={deleteSectionAction}>
+      <input type="hidden" name="id" value={id} />
     </form>
   );
 }

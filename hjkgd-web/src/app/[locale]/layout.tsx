@@ -5,9 +5,8 @@ import { SiteShell } from '@/components/site/DivisionTheme';
 import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
 import { ScrollProgress } from '@/components/site/motion';
-import { DIVISIONS } from '@/config/divisions';
-import { SITE_NAV, CONTACT_ITEM } from '@/config/nav';
-import { isLocale, pick, t, LOCALES, type Locale } from '@/lib/i18n';
+import { buildNav, contactNavItem } from '@/lib/nav';
+import { isLocale, t, LOCALES, type Locale } from '@/lib/i18n';
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -33,16 +32,8 @@ export default async function LocaleLayout({
   const locale: Locale = raw;
 
   const base = `/${locale}`;
-  const nav = SITE_NAV.map((item) => ({
-    href: item.href ? `${base}/${item.href}` : base,
-    label: pick(item.label, locale),
-    dot: item.domain
-      ? {
-          color: DIVISIONS[item.domain].accent.accent,
-          kind: DIVISIONS[item.domain].mark,
-        }
-      : undefined,
-  }));
+  // Izbornik se gradi iz baze, pa nova zajednicka stranica dodje sama.
+  const nav = buildNav(locale);
 
   return (
     <SiteShell>
@@ -51,10 +42,7 @@ export default async function LocaleLayout({
         home={base}
         nav={nav}
         locale={locale}
-        contact={{
-          href: `${base}/${CONTACT_ITEM.href}`,
-          label: pick(CONTACT_ITEM.label, locale),
-        }}
+        contact={contactNavItem(locale)}
         labels={{ menu: t('nav.menu', locale), close: t('nav.close', locale) }}
       />
       <main className="flex-1">{children}</main>

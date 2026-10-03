@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Container } from '@/components/ui/primitives';
 import { HjkgdMark } from './Motifs';
 import { DIVISIONS, DIVISION_SLUGS, accentCssVars } from '@/config/divisions';
-import { SITE_NAV, CONTACT_ITEM } from '@/config/nav';
+import { buildNav, contactNavItem } from '@/lib/nav';
 import { pick, t, type Locale } from '@/lib/i18n';
 import { listLinks, getSetting } from '@/lib/repo';
 
@@ -56,13 +56,13 @@ export function Footer({ locale }: { locale: Locale }) {
           <nav aria-label="Podnožje">
             <p className="eyebrow mb-5">HJKGD</p>
             <ul className="space-y-2.5 text-sm">
-              {[...SITE_NAV, CONTACT_ITEM].map((item) => (
+              {[...buildNav(locale), contactNavItem(locale)].map((item) => (
                 <li key={item.href}>
                   <Link
                     className="opacity-80 transition-opacity hover:opacity-100"
-                    href={item.href ? `${base}/${item.href}` : base}
+                    href={item.href}
                   >
-                    {pick(item.label, locale)}
+                    {item.label}
                   </Link>
                 </li>
               ))}
