@@ -9,6 +9,7 @@ data/hjkgd.db
 data/hjkgd.db-journal
 data/hjkgd.db-wal
 data/hjkgd.db-shm
+data/hjkgd-prije-seeda-*.db
 data/uploads/*
 !data/uploads/.gitkeep
 

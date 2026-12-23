@@ -1,11 +1,15 @@
 # /etc/caddy/Caddyfile
 #
-# Produkcija: hjkgd.com
+# Konacna adresa: hjkgd.hr
+# hjkgd.com posluzuje istu stranicu dok se DNS za hjkgd.hr ne prebaci na ovaj
+# server. Nakon toga ga makni iz popisa ispod i ukljuci preusmjeravanje na dnu
+# (vidi DEPLOY.md, faza 2). Ne prije: vodilo bi posjetitelje na staru stranicu.
+#
 # Caddy sam izdaje i obnavlja Let's Encrypt certifikat — nista se rucno
 # ne postavlja ni ne obnavlja. Za to mora biti otvoren port 80 (izazov)
 # i 443, i domena mora pokazivati na ovaj server.
 
-hjkgd.com, www.hjkgd.com {
+hjkgd.hr, www.hjkgd.hr, hjkgd.com, www.hjkgd.com {
 	encode zstd gzip
 
 	# Uploadane datoteke imaju nasumicni sufiks u imenu i nikad se ne
@@ -36,3 +40,8 @@ hjkgd.com, www.hjkgd.com {
 http://165.245.216.17 {
 	reverse_proxy 127.0.0.1:3000
 }
+
+# Ukljuci tek kad hjkgd.hr radi s ovog servera.
+# hjkgd.com, www.hjkgd.com {
+# 	redir https://hjkgd.hr{uri} permanent
+# }

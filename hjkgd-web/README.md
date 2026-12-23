@@ -6,30 +6,46 @@ sa sustavom za uređivanje sadržaja. Sav sadržaj preuzet je sa stare
 
 ```bash
 npm install
-npm run seed      # napuni bazu sadržajem stare stranice
+npm run seed      # napuni praznu bazu sadržajem stare stranice
 npm run dev       # http://localhost:3000
 ```
 
 CMS: **http://localhost:3000/admin** — `admin@hjkgd.hr` / `hjkgd2026`
-(promijenite u `.env.local`, vidi `.env.example`).
+(za drugu lozinku prije prvog `npm run seed` napravite `.env.local`, vidi
+`.env.example`; za kasniju promjenu vidi „Lozinka”). Potreban je Node 24.
 
-## Dva odjela
+## Dva područja
 
-Društvo ima dva javna lica i stranica ih jasno razdvaja. Dijele isti sustav
-komponenti, a razlikuju se u paleti, tipografiji, motivu i navigaciji.
+Društvo ima dva javna lica. Cijela stranica je jedan identitet (bijela, gotovo
+crna i crvena iz logotipa, font Manrope), a područja se razlikuju po znaku i
+nijansi crvene.
 
-| | Gospodarski odjel | Kulturni odjel |
+| | Gospodarstvo | Kultura |
 |---|---|---|
-| Ruta | `/hr/gospodarsko` | `/hr/kulturno` |
-| Boje | zelena, bijela | indigo, papir, cinober |
-| Pismo | geometrijski bezserifni | mincho / serif, uredničko |
-| Motiv | tekuća vrpca | presavijene plohe (origami) |
-| Sekcije | Gospodarska, Znanstvena | Kulturno-umjetnička, Origami, Sportska, Planinarska |
+| Ruta | `/hr/gospodarstvo` | `/hr/kultura` |
+| Ključ u bazi | `gospodarsko` | `kulturno` |
+| Znak | prsten | puni krug |
+| Crvena | tamnija, `#8f1611` | iz logotipa, `#da251c` |
+| Odjeli | Gospodarska, Znanstvena | Kulturno-umjetnička, Origami, Sportska, Planinarska |
 
-Obje definirane su kao **podaci** u `src/config/divisions.ts`. Treći odjel =
-jedan novi unos u toj datoteci, ništa drugo.
+Boje, znak i tekstovi su **podaci** u `src/config/divisions.ts`. Za treće
+područje treba dodati unos ondje (i u tip `DivisionSlug`), stavku u
+`src/config/nav.ts` i opciju u bloku `domainBand` u `src/blocks/schemas.ts`.
 
-Ulazna stranica `/hr` je zajednički portal s obje „vrata”.
+Naslovnica `/hr` je zajednička i prikazuje oba područja.
+
+## Javne adrese
+
+| Adresa | Što je |
+|---|---|
+| `/hr` | naslovnica |
+| `/hr/gospodarstvo`, `/hr/kultura` | naslovnice područja |
+| `/hr/<stranica>` | stranica iz CMS-a |
+| `/hr/odjeli/<odjel>` | odjel (stara `/hr/sekcije/...` trajno preusmjerava) |
+| `/hr/vijesti`, `/hr/vijesti/<objava>` | vijesti |
+
+Zajednička stranica objavljena u CMS-u sama dođe u glavni izbornik, osim ako
+joj se isključi „Prikaži u izborniku”.
 
 ## Jezici
 
@@ -46,16 +62,16 @@ svoj izgled i svoju formu za uređivanje:
 - `src/blocks/render.tsx` — kako se blok crta
 
 Admin gradi formu **automatski** iz sheme, pa novi tip bloka ne traži nikakav
-novi ekran u administraciji. Dostupno je 17 blokova: hero, uvod, tekst, citat,
-kartice, brojevi, kronologija, istaknuta traka, poziv na akciju, kontakti,
-galerija, slika+tekst, popis dokumenata te tri *dinamična* (vijesti, sekcije,
-bilteni) koja sama povlače podatke iz baze.
+novi ekran u administraciji. Dostupno je 19 blokova: hero, naslov stranice, uvod,
+tekst, citat, kartice, brojevi, kronologija, istaknuta traka, pojas društva,
+poziv na akciju, kontakti, galerija, prije/poslije, slika+tekst, popis dokumenata
+te tri *dinamična* (vijesti, odjeli, bilteni) koja sama povlače podatke iz baze.
 
 ## Što CMS može
 
-- **Vijesti i objave** — pisanje, skica/objavljeno, datum, naslovna slika, odjel
+- **Vijesti i objave** — pisanje, skica/objavljeno, datum, naslovna slika, područje
 - **Stranice** — slaganje blokova, promjena redoslijeda, dupliciranje
-- **Sekcije** — šest sekcija društva, svaka sa svojom stranicom
+- **Odjeli** — dodavanje, uređivanje i brisanje; svaki ima svoju stranicu
 - **Bilteni** — godišnje publikacije (PDF)
 - **Medijateka** — slike i PDF-ovi (`data/uploads`)
 - **Linkovi** i **Postavke** — podaci društva u podnožju
@@ -66,24 +82,48 @@ Next.js 16 (App Router) · React 19 · Tailwind 4 · SQLite preko ugrađenog
 `node:sqlite` — **bez ijedne vanjske baze i bez native modula**. Prijava:
 scrypt lozinke + HMAC-potpisani kolačić, sve vlastito, bez vanjskog servisa.
 
-Cijela baza je jedna datoteka: `data/hjkgd.db`. Backup = kopija te datoteke i
-mape `data/uploads`.
+Svi podaci su u bazi `data/hjkgd.db` i mapi `data/uploads`. Drugo mjesto
+zadaje se varijablom `HJKGD_DATA_DIR`. Baza radi u WAL načinu, pa dok aplikacija
+radi nije dovoljno kopirati samo `hjkgd.db`; na serveru to rješava
+`deploy/backup.sh`.
+
+U produkciji **mora** biti postavljen `HJKGD_SESSION_SECRET`. Bez njega
+aplikacija koristi razvojni ključ koji je javno vidljiv u kodu.
 
 ```
 src/
-  config/divisions.ts     ← odjeli: boje, pismo, motiv, navigacija
+  config/divisions.ts     ← područja: boje, znak, tekstovi
+  config/nav.ts           ← stalne stavke izbornika
   blocks/schemas.ts       ← polja blokova
   blocks/render.tsx       ← izgled blokova
   lib/                    ← baza, prijava, dohvat podataka, i18n, markdown
   components/site/        ← zaglavlje, podnožje, motivi
   components/admin/       ← uređivač blokova, generator formi
-  app/[locale]/[division] ← javne stranice
+  app/[locale]/           ← javne stranice
   app/admin/              ← CMS
 scripts/seed.mjs          ← prijenos sadržaja sa stare stranice
+deploy/                   ← postavljanje na server, vidi deploy/DEPLOY.md
 ```
 
-## Sadržaj u bazi
+## Početni sadržaj
 
-26 objava (2006.–2024.), 11 stranica, 6 sekcija, 20 biltena, 139 datoteka —
-sve iz arhive stare stranice. Ponovno pokretanje `npm run seed` je sigurno
-(radi upsert), a `npm run reset` briše bazu i puni je ispočetka.
+Seed upisuje 26 objava (2006.–2024.), 7 stranica, 6 odjela, 20 publikacija i
+datoteke iz arhive stare stranice (`../hjkgd_scrape`). Poslije toga sadržaj se
+uređuje u CMS-u.
+
+| Naredba | Što radi |
+|---|---|
+| `npm run seed` | puni praznu bazu; ako sadržaj već postoji, odbije i ništa ne mijenja |
+| `npm run seed -- --overwrite` | vraća početni sadržaj preko postojećeg; **izmjene stranica, biltena, linkova, postavki te izvornih objava i odjela se gube**, račun ostaje |
+| `npm run reset` | **briše cijelu bazu**, i račune, pa je puni ispočetka |
+
+Zadnje dvije prije promjene spreme kopiju baze kao
+`data/hjkgd-prije-seeda-<vrijeme>.db`. Prije `npm run reset` zaustavite
+aplikaciju. Za povratak kopije: zaustavite aplikaciju, obrišite
+`hjkgd.db-wal` i `hjkgd.db-shm` te kopiju preimenujte u `hjkgd.db`.
+
+## Lozinka
+
+U CMS-u nema ekrana za promjenu lozinke. Upišite novu u
+`HJKGD_ADMIN_PASSWORD` u `.env.local` i pokrenite `npm run admin:password`.
+Naredba mijenja prvi račun u bazi. Za server vidi `deploy/DEPLOY.md`.

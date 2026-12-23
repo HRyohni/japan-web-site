@@ -7,9 +7,9 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
-    "seed": "node scripts/seed.mjs",
-    "reset": "node scripts/seed.mjs --reset",
-    "admin:password": "node scripts/set-admin-password.mjs",
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
+    "reset": "node --env-file-if-exists=.env.local scripts/seed.mjs --reset",
+    "admin:password": "node --env-file-if-exists=.env.local scripts/set-admin-password.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

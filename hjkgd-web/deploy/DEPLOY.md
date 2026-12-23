@@ -2,11 +2,12 @@
 
 Droplet: **165.245.216.17** · Ubuntu 24.04 · 1 GB / $6
 
+Konačna adresa je **hjkgd.hr**. Na njoj je stara stranica, na drugom hostingu,
+sve dok se u fazi 2 ne promijeni DNS. Do tada `deploy/Caddyfile` poslužuje novu
+stranicu i na `hjkgd.com`, a poslije se `hjkgd.com` preusmjeri na `hjkgd.hr`.
+
 Ide u dvije faze. Prvo sve proradi preko gole IP adrese, tek onda se
 prebacuje domena. Tako stara stranica ostaje živa dok nova nije provjerena.
-
-Trenutno stanje DNS-a: `hjkgd.hr` i `www.hjkgd.hr` pokazuju na `185.58.73.23`
-(staro hosting). Ne diraj to još.
 
 ---
 
@@ -22,17 +23,22 @@ ssh root@165.245.216.17
 
 ### 2. Dovuci kod
 
-**Ako si repo objavio na GitHub** (GitHub Desktop → Publish repository):
-
-```bash
-git clone https://github.com/<tvoj-korisnik>/<repo>.git /srv/hjkgd
-```
-
-**Ako nisi** — pošalji ga sa svog računala. U PowerShellu, iz mape projekta:
+Skripte očekuju da je **sadržaj mape `hjkgd-web`** ravno u `/srv/hjkgd`.
+Običan `git clone` cijelog repozitorija to ne daje, jer je aplikacija u njemu
+podmapa. Zato je pošalji sa svog računala, u PowerShellu iz mape `hjkgd-web`:
 
 ```powershell
-ssh root@165.245.216.17 "mkdir -p /srv/hjkgd"
-tar --exclude=node_modules --exclude=.next --exclude=data -czf - . | ssh root@165.245.216.17 "tar -xzf - -C /srv/hjkgd"
+tar --exclude=node_modules --exclude=.next --exclude=data --exclude=.env.local -czf "$env:TEMP\hjkgd.tgz" .
+scp "$env:TEMP\hjkgd.tgz" root@165.245.216.17:/root/
+ssh root@165.245.216.17 "mkdir -p /srv/hjkgd && tar -xzf /root/hjkgd.tgz -C /srv/hjkgd"
+```
+
+Za prvo punjenje baze trebaju i slike i bilteni stare stranice. Bez njih seed
+prođe, ali bez biltena i slika:
+
+```powershell
+ssh root@165.245.216.17 "mkdir -p /srv/hjkgd_scrape"
+scp -r ..\hjkgd_scrape\files root@165.245.216.17:/srv/hjkgd_scrape/
 ```
 
 ### 3. Pripremi server
@@ -56,7 +62,8 @@ bash /srv/hjkgd/deploy/deploy.sh --first-run
 ```
 
 Build traje oko minutu i pol na ovom dropletu (swap radi svoje — na jačem
-stroju je 12 sekundi). `--first-run` usput napuni bazu sadržajem.
+stroju je 12 sekundi). `--first-run` usput napuni bazu sadržajem, ali samo ako
+baza još ne postoji.
 
 ### 5. Uključi Caddy
 
@@ -73,7 +80,7 @@ Otvori u pregledniku:
 http://165.245.216.17
 ```
 
-Prođi kroz naslovnicu, oba odjela, vijesti i `/admin`. Ako nešto ne radi:
+Prođi kroz naslovnicu, oba područja, odjele, vijesti i `/admin`. Ako nešto ne radi:
 
 ```bash
 journalctl -u hjkgd -n 50 --no-pager
@@ -86,6 +93,11 @@ journalctl -u hjkgd -n 50 --no-pager
 Tek kad si zadovoljan s onim što vidiš na IP-u.
 
 ### 1. Promijeni DNS
+
+Prije promjene zapiši postojeće DNS zapise, da se možeš vratiti. Mijenjaju se
+**samo A-zapisi**; `MX` i `TXT` ostaju kakvi jesu. Ako `MX` pokazuje na sam
+`hjkgd.hr`, pošta bi prestala stizati, pa to prvo riješi s hostingom. Ako postoji
+i `AAAA` zapis (IPv6) prema starom serveru, obriši ga.
 
 Kod registrara domene `hjkgd.hr` postavi A-zapise:
 
@@ -102,18 +114,29 @@ dig +short hjkgd.hr
 
 ### 2. Uključi HTTPS
 
-Kad `dig` vrati novi IP, u `/etc/caddy/Caddyfile` zakomentiraj blok `:80`,
-odkomentiraj blok s domenama, pa:
+Domena je već upisana u Caddyfile. Kad `dig` vrati IP dropleta, natjeraj Caddy
+da odmah zatraži certifikat:
 
 ```bash
-caddy validate --config /etc/caddy/Caddyfile
-systemctl reload caddy
+systemctl restart caddy
 ```
 
 Caddy sam izda Let's Encrypt certifikat i obnavlja ga. Ništa dalje ne treba.
 
 > Certifikat se **ne može** izdati prije nego DNS pokazuje na ovaj server —
-> zato ovaj korak ide poslije, a ne prije.
+> zato ovaj korak ide poslije, a ne prije. Dotad Caddy u logu javlja neuspjele
+> pokušaje za `hjkgd.hr`, a stranica radi preko IP-a.
+
+### 3. Preusmjeri hjkgd.com
+
+Tek kad `https://hjkgd.hr` otvara novu stranicu. U `deploy/Caddyfile` makni
+`hjkgd.com, www.hjkgd.com` iz popisa domena i odkomentiraj blok na dnu, prebaci
+datoteku na server u `/etc/caddy/Caddyfile`, pa:
+
+```bash
+caddy validate --config /etc/caddy/Caddyfile
+systemctl reload caddy
+```
 
 ---
 
@@ -122,10 +145,27 @@ Caddy sam izda Let's Encrypt certifikat i obnavlja ga. Ništa dalje ne treba.
 **Objava novog sadržaja** ide kroz CMS na `https://hjkgd.hr/admin`. Za to
 ne treba dirati server.
 
-**Promjena koda:**
+**Promjena koda:** ponovno pošalji kod kao u fazi 1, korak 2 (bez
+`hjkgd_scrape`), pa na serveru:
 
 ```bash
-cd /srv/hjkgd && git pull && bash deploy/deploy.sh
+bash /srv/hjkgd/deploy/deploy.sh
+```
+
+Baza i uploadi se pritom ne diraju. Raspakiravanje ne briše datoteke koje su u
+projektu uklonjene, pa njih na serveru obriši ručno.
+
+**Seed na živoj stranici:** `npm run seed` odbija raditi nad bazom koja ima
+sadržaj. `--overwrite` i `npm run reset` brišu ono što su urednici napisali
+(uz kopiju baze u `/var/lib/hjkgd`), pa ih ovdje ne koristi.
+
+**Promjena lozinke** (u CMS-u za to nema ekrana): upiši novu u
+`HJKGD_ADMIN_PASSWORD` u `/etc/hjkgd.env`, pa:
+
+```bash
+cd /srv/hjkgd
+set -a; . /etc/hjkgd.env; set +a
+npm run admin:password
 ```
 
 **Sigurnosne kopije** — uključi dnevnu:
@@ -163,12 +203,13 @@ Ako ti buildovi postanu prespori, u DO sučelju: **Resize → samo CPU/RAM →
 | `/etc/caddy/Caddyfile` | HTTPS i proxy |
 | `/var/backups/hjkgd` | kopije |
 
-`data/` u kodu je samo symlink na `/var/lib/hjkgd`, pa deploy nikad ne može
-pregaziti sadržaj.
+Aplikacija podatke nalazi preko `HJKGD_DATA_DIR` u `/etc/hjkgd.env` (upiše ga
+`deploy.sh`), pa deploy ne može pregaziti sadržaj. `data/` u kodu ne smije biti
+symlink, jer na njemu build pukne.
 
 ## Sigurnost — dvije stvari koje ne smiješ preskočiti
 
 1. **`HJKGD_SESSION_SECRET`** mora ostati tajan. Njime se potpisuju kolačići
    prijave; tko ga zna, može se lažno predstaviti kao urednik. Skripta ga
    generira nasumično — nemoj ga stavljati u git.
-2. **Promijeni lozinku** u CMS-u nakon prve prijave.
+2. **Promijeni početnu lozinku**, vidi „Promjena lozinke” gore.

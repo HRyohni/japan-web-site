@@ -1,8 +1,13 @@
 /**
  * Seeds the CMS with the content recovered from the old hjkgd.hr site.
  *
- *   npm run seed          fill an empty database (safe to re-run; upserts)
- *   npm run reset         delete the database first, then seed
+ *   npm run seed                  fill an empty database; refuses to touch one
+ *                                 that already has content
+ *   npm run seed -- --overwrite   put the original content back over an existing
+ *                                 database. Edits made in the CMS are lost.
+ *   npm run reset                 delete the database first, then seed
+ *
+ * The last two save a copy of the database next to it before changing anything.
  *
  * Bulletins and photographs are copied out of ../hjkgd_scrape/files when that
  * folder is present, so the new site hosts them itself instead of hot-linking
@@ -24,7 +29,44 @@ const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const DB_PATH = path.join(DATA_DIR, 'hjkgd.db');
 const SCRAPE_DIR = path.resolve(ROOT, '..', 'hjkgd_scrape', 'files');
 
-if (process.argv.includes('--reset') && fs.existsSync(DB_PATH)) {
+const RESET = process.argv.includes('--reset');
+const OVERWRITE = process.argv.includes('--overwrite');
+
+/** Tables an editor fills through the CMS. Any row in them is worth protecting. */
+const CONTENT_TABLES = ['posts', 'pages', 'sections', 'publications', 'links', 'settings', 'media'];
+
+function hasContent(conn) {
+  return CONTENT_TABLES.some(
+    (t) =>
+      conn.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t) &&
+      conn.prepare(`SELECT 1 FROM ${t} LIMIT 1`).get(),
+  );
+}
+
+if (fs.existsSync(DB_PATH)) {
+  const existing = new DatabaseSync(DB_PATH);
+  if (hasContent(existing)) {
+    if (!RESET && !OVERWRITE) {
+      existing.close();
+      console.error(`Baza već ima sadržaj, ništa nije promijenjeno: ${DB_PATH}
+
+  npm run seed -- --overwrite   vrati početni sadržaj preko postojećeg
+  npm run reset                 obriši bazu i napuni je ispočetka
+
+Oboje briše izmjene napravljene u CMS-u (prije toga se sprema kopija baze).
+Za samu lozinku: npm run admin:password`);
+      process.exit(1);
+    }
+    // VACUUM INTO also captures what is still in the WAL; a file copy would not.
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const backup = path.join(DATA_DIR, `hjkgd-prije-seeda-${stamp}.db`);
+    existing.prepare('VACUUM INTO ?').run(backup);
+    console.log(`· kopija postojeće baze: ${backup}`);
+  }
+  existing.close();
+}
+
+if (RESET && fs.existsSync(DB_PATH)) {
   for (const suffix of ['', '-wal', '-shm', '-journal']) {
     const p = DB_PATH + suffix;
     if (fs.existsSync(p)) fs.unlinkSync(p);
@@ -38,6 +80,9 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
+
+// All or nothing: if anything below throws, the database stays as it was.
+db.exec('BEGIN IMMEDIATE;');
 
 /* ---------- schema (mirrors src/lib/db.ts) ----------------------------- */
 
@@ -109,10 +154,14 @@ function hashPassword(password) {
 const adminEmail = (process.env.HJKGD_ADMIN_EMAIL || 'admin@hjkgd.hr').toLowerCase();
 const adminPassword = process.env.HJKGD_ADMIN_PASSWORD || 'hjkgd2026';
 
-db.prepare(
-  `INSERT INTO users (email, password_hash, name, role) VALUES (?,?,?,'admin')
-   ON CONFLICT(email) DO UPDATE SET password_hash = excluded.password_hash`,
-).run(adminEmail, hashPassword(adminPassword), 'Urednik');
+// An existing account is left alone; changing its password is the job of
+// `npm run admin:password`.
+const userExists = Boolean(db.prepare('SELECT 1 FROM users LIMIT 1').get());
+if (!userExists) {
+  db.prepare(
+    "INSERT INTO users (email, password_hash, name, role) VALUES (?,?,?,'admin')",
+  ).run(adminEmail, hashPassword(adminPassword), 'Urednik');
+}
 
 /* ---------- media: copy files out of the scrape ------------------------- */
 
@@ -1232,6 +1281,7 @@ const page = (division, slug, title, blocks, seo = {}, navOrder = 0) =>
 // Pages are fully described by this seed, and the site layout changed, so
 // rebuild them from scratch rather than leaving orphans from the old routes.
 // (Posts, sections, media and settings are upserted and are never dropped.)
+// On a database with content this is only reached with --overwrite.
 db.prepare('DELETE FROM pages').run();
 
 const imgGospodarstvo = findImage('bundek', 'vrt', 'tresnja', 'veleposlanik');
@@ -1778,7 +1828,10 @@ page(
 const pageCount = db.prepare('SELECT COUNT(*) AS n FROM pages').get().n;
 console.log(`· ${pageCount} stranica`);
 
+db.exec('COMMIT;');
+db.close();
+
 console.log('');
 console.log('Gotovo. Prijava u CMS:');
-console.log(`  ${adminEmail} / ${adminPassword}`);
+console.log(userExists ? '  postojeći račun, lozinka nije mijenjana' : `  ${adminEmail} / ${adminPassword}`);
 console.log('  http://localhost:3000/admin');

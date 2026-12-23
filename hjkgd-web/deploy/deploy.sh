@@ -47,7 +47,7 @@ if [ "$FIRST_RUN" = "1" ]; then
     echo "    PAZNJA: seed je preskocen, pa lozinka iz HJKGD_ADMIN_PASSWORD"
     echo "    NIJE primijenjena. Korisnik u bazi nosi lozinku s mjesta"
     echo "    odakle je baza prenesena. Ako se ne mozes prijaviti:"
-    echo "        cd $APP_DIR && npm run admin:password"
+    echo "        cd $APP_DIR && set -a && . $ENV_FILE && set +a && npm run admin:password"
     echo
   else
     npm run seed
