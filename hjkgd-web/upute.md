@@ -33,7 +33,8 @@ cp /srv/hjkgd/deploy/Caddyfile /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile && systemctl restart caddy
 ```
 
-4. Postavi lozinku za CMS (piše u `/etc/hjkgd.env`, tamo je možeš i promijeniti):
+4. Postavi lozinku za CMS. Skripta za server stvara vlastite tajne, koje imaju
+   prednost pred `.env.local`, pa odavde vrijedi nova lozinka (piše u `/etc/hjkgd.env`, tamo je možeš i promijeniti):
 
 ```bash
 cd /srv/hjkgd
@@ -48,7 +49,9 @@ Skripta podatke preseli u `/var/lib/hjkgd`. Detalji su u `deploy/DEPLOY.md`.
 
 ## Ručno, na drugom serveru
 
-Napravi `.env.local` u mapi aplikacije:
+Ako si uz kod dobio datoteku `.env.local`, ona je već popunjena i lozinka iz nje
+vrijedi za priloženu bazu, pa preskoči i `npm run admin:password`. Inače je
+napravi u mapi aplikacije:
 
 ```
 HJKGD_SESSION_SECRET=<dugačak nasumičan niz, npr. openssl rand -base64 48>
